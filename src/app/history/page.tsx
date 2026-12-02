@@ -36,15 +36,15 @@ export default function HistoryPage() {
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
           {[
             { label: 'Total Runs', value: '3', color: 'from-indigo-50 to-purple-50', border: 'border-indigo-200', text: 'text-indigo-700' },
             { label: 'Avg Score', value: '70', color: 'from-emerald-50 to-teal-50', border: 'border-emerald-200', text: 'text-emerald-700' },
             { label: 'Best Grade', value: 'A', color: 'from-amber-50 to-orange-50', border: 'border-amber-200', text: 'text-amber-700' },
           ].map(stat => (
-            <div key={stat.label} className={`bg-gradient-to-br ${stat.color} border-2 ${stat.border} rounded-2xl p-4 text-center`}>
-              <div className={`text-2xl font-black ${stat.text}`}>{stat.value}</div>
-              <div className="text-xs text-slate-500 mt-1">{stat.label}</div>
+            <div key={stat.label} className={`bg-gradient-to-br ${stat.color} border-2 ${stat.border} rounded-2xl p-3 sm:p-4 text-center`}>
+              <div className={`text-xl sm:text-2xl font-black ${stat.text}`}>{stat.value}</div>
+              <div className="text-[11px] sm:text-xs text-slate-500 mt-1">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -52,10 +52,10 @@ export default function HistoryPage() {
         {/* Run List */}
         <div className="space-y-4">
           {simulationRuns.map(run => (
-            <div key={run.id} className="bg-white border-2 border-slate-100 rounded-3xl p-5 hover:border-indigo-200 hover:shadow-md transition-all">
-              <div className="flex items-start justify-between">
+            <div key={run.id} className="bg-white border-2 border-slate-100 rounded-3xl p-4 sm:p-5 hover:border-indigo-200 hover:shadow-md transition-all">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex items-center space-x-2 flex-wrap gap-2">
+                  <div className="flex items-center space-x-2 flex-wrap gap-1.5">
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500">{run.id}</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">{run.domain}</span>
                     {run.status === 'COMPLETED'
@@ -70,17 +70,19 @@ export default function HistoryPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <div className="text-right">
+                <div className="flex items-center justify-between sm:justify-end space-x-3 border-t sm:border-t-0 border-slate-100 pt-2.5 sm:pt-0">
+                  <div className="sm:text-right">
                     <div className={`text-sm font-black ${parseFloat(run.profit.replace(/[$,]/g, '')) >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{run.profit}</div>
                     <div className="text-[10px] text-slate-400 font-mono">net profit</div>
                   </div>
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black ${gradeColors[run.grade] || 'bg-slate-100 text-slate-700'}`}>
-                    {run.grade}
-                  </div>
-                  <div className="hidden sm:block text-right">
-                    <div className="text-lg font-black text-indigo-700">{run.score}</div>
-                    <div className="text-[10px] text-slate-400">score</div>
+                  <div className="flex items-center space-x-2.5">
+                    <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black ${gradeColors[run.grade] || 'bg-slate-100 text-slate-700'}`}>
+                      {run.grade}
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-black text-indigo-700">{run.score}</div>
+                      <div className="text-[10px] text-slate-400">score</div>
+                    </div>
                   </div>
                 </div>
               </div>

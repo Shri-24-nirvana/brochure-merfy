@@ -91,18 +91,18 @@ export default function ScenarioBriefingClient({ scenarioId }: ScenarioBriefingC
               </div>
             </div>
 
-            <div className="flex-shrink-0">
+            <div className="flex-shrink-0 w-full sm:w-auto">
               {scenario.status === 'PLAYABLE' ? (
                 <Link
                   href={`/simulation/${scenarioId}`}
-                  className="flex items-center space-x-2 px-6 py-3 rounded-2xl text-white font-black text-sm shadow-lg hover:shadow-xl transition-all"
+                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-2xl text-white font-black text-sm shadow-lg hover:shadow-xl transition-all w-full sm:w-auto"
                   style={{ background: `linear-gradient(135deg, ${scenario.imageAccent}, ${scenario.imageAccent}BB)` }}
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Launch Simulation</span>
                 </Link>
               ) : (
-                <div className="px-6 py-3 rounded-2xl bg-slate-100 text-slate-400 font-bold text-sm border-2 border-slate-200">
+                <div className="px-6 py-3 rounded-2xl bg-slate-100 text-slate-400 font-bold text-sm border-2 border-slate-200 text-center">
                   🔒 Coming Soon
                 </div>
               )}

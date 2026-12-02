@@ -38,12 +38,12 @@ export const MachineInspectionModal: React.FC<MachineInspectionModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-sm">
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 10 }}
+          initial={{ opacity: 0, scale: 0.95, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="w-full max-w-md bg-white border-2 border-indigo-100 rounded-3xl shadow-2xl overflow-hidden"
+          exit={{ opacity: 0, scale: 0.95, y: 16 }}
+          className="w-full max-w-md bg-white border-2 border-indigo-100 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto pb-safe"
         >
           {/* Header */}
           <div className="px-6 py-4 bg-gradient-to-r from-indigo-50 to-purple-50 border-b-2 border-indigo-100 flex items-center justify-between">

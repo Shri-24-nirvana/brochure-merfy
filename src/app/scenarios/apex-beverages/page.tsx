@@ -31,7 +31,7 @@ export default function ScenarioBriefingPage() {
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Navigation & Breadcrumbs */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             href="/dashboard"
             className="inline-flex items-center space-x-2 text-xs font-semibold text-[#9AA9BB] hover:text-[#28D7F2] transition-colors font-mono"

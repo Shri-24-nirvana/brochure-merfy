@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -7,17 +7,22 @@ export const metadata: Metadata = {
     'A high-fidelity business simulation platform where management and commerce students develop and demonstrate practical business leadership skills.',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-background text-text-primary antialiased min-h-screen flex flex-col">
+    <html lang="en">
+      <body className="bg-background text-text-primary antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
         {children}
       </body>
     </html>
   );
 }
-

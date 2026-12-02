@@ -35,11 +35,11 @@ export default function LeaderboardPage() {
         </div>
 
         {/* Top 3 Podium */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {topPerformers.slice(0, 3).map((p, i) => (
             <div
               key={p.rank}
-              className={`rounded-3xl border-2 p-4 text-center space-y-2 ${i === 0 ? 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200 shadow-lg' : rankBg[i]}`}
+              className={`rounded-3xl border-2 p-4 text-center space-y-1.5 sm:space-y-2 ${i === 0 ? 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200 shadow-lg' : rankBg[i]}`}
             >
               <div className={`text-2xl font-black ${rankColors[i]}`}>
                 {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}
@@ -48,10 +48,12 @@ export default function LeaderboardPage() {
                 <div className="font-black text-slate-800 text-sm">{p.name}</div>
                 <div className="text-[11px] text-slate-500">{p.school}</div>
               </div>
-              <div className={`text-xl font-black ${rankColors[i]}`}>{p.score}</div>
-              <div className="text-xs text-emerald-700 font-bold">{p.profit}</div>
-              <div className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${i === 0 ? 'bg-amber-200 text-amber-800' : 'bg-slate-200 text-slate-700'}`}>
-                {p.grade}
+              <div className="flex sm:flex-col items-center justify-center gap-3 sm:gap-1 pt-1 sm:pt-0">
+                <div className={`text-xl font-black ${rankColors[i]}`}>{p.score}</div>
+                <div className="text-xs text-emerald-700 font-bold">{p.profit}</div>
+                <div className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${i === 0 ? 'bg-amber-200 text-amber-800' : 'bg-slate-200 text-slate-700'}`}>
+                  {p.grade}
+                </div>
               </div>
             </div>
           ))}
@@ -59,7 +61,7 @@ export default function LeaderboardPage() {
 
         {/* Full Table */}
         <div className="bg-white rounded-3xl border-2 border-slate-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b-2 border-slate-100 flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-4 border-b-2 border-slate-100 flex items-center justify-between">
             <h2 className="font-black text-slate-800">All Rankings</h2>
             <div className="flex items-center space-x-2 text-xs text-slate-400">
               <Users className="w-4 h-4" />
@@ -69,9 +71,9 @@ export default function LeaderboardPage() {
 
           <div className="divide-y divide-slate-100">
             {topPerformers.map((p) => (
-              <div key={p.rank} className="flex items-center justify-between px-6 py-4 hover:bg-indigo-50/40 transition-colors">
-                <div className="flex items-center space-x-4">
-                  <div className={`w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center ${
+              <div key={p.rank} className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-indigo-50/40 transition-colors">
+                <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
+                  <div className={`w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center flex-shrink-0 ${
                     p.rank === 1 ? 'bg-amber-100 text-amber-700'
                     : p.rank === 2 ? 'bg-slate-100 text-slate-600'
                     : p.rank === 3 ? 'bg-orange-100 text-orange-700'
@@ -79,25 +81,25 @@ export default function LeaderboardPage() {
                   }`}>
                     {p.rank}
                   </div>
-                  <div>
-                    <div className="font-bold text-slate-800 text-sm">{p.name}</div>
-                    <div className="text-xs text-slate-400">{p.school}</div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-800 text-sm truncate">{p.name}</div>
+                    <div className="text-xs text-slate-400 truncate">{p.school}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
                   <span className="hidden sm:block text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
                     {p.scenario}
                   </span>
-                  <span className="text-sm font-bold text-emerald-700">{p.profit}</span>
-                  <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black ${
+                  <span className="text-xs sm:text-sm font-bold text-emerald-700">{p.profit}</span>
+                  <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs font-black ${
                     p.grade === 'A+' ? 'bg-emerald-100 text-emerald-700'
                     : p.grade === 'A' ? 'bg-blue-100 text-blue-700'
                     : 'bg-amber-100 text-amber-700'
                   }`}>
                     {p.grade}
                   </span>
-                  <span className="font-black text-indigo-700 w-8 text-right">{p.score}</span>
+                  <span className="font-black text-indigo-700 w-7 sm:w-8 text-right text-sm">{p.score}</span>
                 </div>
               </div>
             ))}

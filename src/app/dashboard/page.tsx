@@ -85,7 +85,7 @@ export default function StudentDashboardPage() {
             </p>
           </div>
           <Link href={`/scenarios/${DAILY_CHALLENGE.id}`}
-            className="btn-game flex items-center space-x-2 bg-gradient-to-r from-brand-indigo to-brand-purple text-white px-5 py-3 text-sm shadow-btn-3d hover:shadow-game-indigo">
+            className="btn-game flex items-center justify-center space-x-2 bg-gradient-to-r from-brand-indigo to-brand-purple text-white px-5 py-3 text-sm shadow-btn-3d hover:shadow-game-indigo w-full sm:w-auto">
             <Flame className="w-4 h-4" />
             <span>Today's Challenge</span>
             <ChevronRight className="w-4 h-4" />
@@ -138,7 +138,7 @@ export default function StudentDashboardPage() {
               </div>
             </div>
 
-            <div className="flex flex-col space-y-3 min-w-[180px]">
+            <div className="flex flex-col space-y-3 w-full md:w-auto md:min-w-[180px]">
               <Link href={`/scenarios/${DAILY_CHALLENGE.id}`}
                 className="flex items-center justify-center space-x-2 px-6 py-3.5 bg-white text-brand-indigo font-black rounded-2xl shadow-game-md hover:shadow-game-lg hover:-translate-y-0.5 transition-all text-sm">
                 <Play className="w-4 h-4 fill-current" />
@@ -160,15 +160,15 @@ export default function StudentDashboardPage() {
             </div>
 
             {/* Search & Filter */}
-            <div className="flex items-center space-x-2">
-              <div className="relative">
+            <div className="flex items-center space-x-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-56">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-game-3" />
                 <input
                   type="text"
                   placeholder="Search problems..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 rounded-xl border-2 border-game-border bg-white text-sm font-semibold text-text-game placeholder:text-text-game-3 focus:outline-none focus:border-brand-indigo transition-colors w-48"
+                  className="pl-9 pr-4 py-2 rounded-xl border-2 border-game-border bg-white text-sm font-semibold text-text-game placeholder:text-text-game-3 focus:outline-none focus:border-brand-indigo transition-colors w-full"
                 />
               </div>
             </div>
@@ -178,10 +178,9 @@ export default function StudentDashboardPage() {
           <div className="flex items-center space-x-2 overflow-x-auto pb-1 scrollbar-none">
             {domains.map(d => {
               const DomainIcon = d !== 'All' ? DOMAIN_ICONS[d] : Filter;
-              const domClr = d !== 'All' ? DOMAIN_COLORS[d] : null;
               return (
                 <button key={d} onClick={() => setSelectedDomain(d)}
-                  className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border-2 ${
+                  className={`flex items-center space-x-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border-2 ${
                     selectedDomain === d
                       ? 'border-brand-indigo bg-brand-indigo text-white shadow-game-md'
                       : 'border-game-border bg-white text-text-game-2 hover:border-brand-indigo/40 hover:text-brand-indigo'
@@ -193,15 +192,15 @@ export default function StudentDashboardPage() {
             })}
           </div>
 
-          {/* Problem Table — LeetCode style */}
+          {/* Problem List — Mobile Cards + Desktop Table */}
           <div className="bg-white rounded-3xl border-2 border-game-border shadow-game overflow-hidden">
-            {/* Table Header */}
-            <div className="grid grid-cols-12 px-5 py-3 border-b-2 border-game-border bg-game-bg text-[11px] font-black text-text-game-3 uppercase tracking-wider">
+            {/* Desktop Table Header */}
+            <div className="hidden md:grid grid-cols-12 px-5 py-3 border-b-2 border-game-border bg-game-bg text-[11px] font-black text-text-game-3 uppercase tracking-wider">
               <div className="col-span-1">Status</div>
               <div className="col-span-4">Problem</div>
               <div className="col-span-2">Domain</div>
               <div className="col-span-1">Diff</div>
-              <div className="col-span-2 hidden md:block">Duration</div>
+              <div className="col-span-2">Duration</div>
               <div className="col-span-2">Action</div>
             </div>
 
@@ -213,53 +212,94 @@ export default function StudentDashboardPage() {
               const isCompleted = idx === 0; // Mock: first one completed
 
               return (
-                <div key={scenario.id}
-                  className="grid grid-cols-12 px-5 py-4 items-center border-b border-game-border/60 hover:bg-game-bg/50 transition-colors group">
+                <div key={scenario.id} className="border-b border-game-border/60 last:border-b-0 hover:bg-game-bg/50 transition-colors group">
+                  {/* Mobile Card Row */}
+                  <div className="md:hidden p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start space-x-2.5 min-w-0">
+                        <div className="mt-0.5 flex-shrink-0">
+                          {isCompleted
+                            ? <CheckCircle2 className="w-5 h-5 text-brand-green" />
+                            : <Circle className="w-5 h-5 text-game-border-strong" />
+                          }
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-black text-text-game text-sm group-hover:text-brand-indigo transition-colors truncate">
+                            {scenario.name}
+                          </div>
+                          <div className="text-[11px] text-text-game-3 font-semibold mt-0.5">
+                            Role: {scenario.role}
+                          </div>
+                        </div>
+                      </div>
 
-                  {/* Status */}
-                  <div className="col-span-1">
-                    {isCompleted
-                      ? <CheckCircle2 className="w-5 h-5 text-brand-green" />
-                      : <Circle className="w-5 h-5 text-game-border-strong group-hover:text-brand-indigo/40 transition-colors" />
-                    }
+                      <Link href={`/scenarios/${scenario.id}`}
+                        className="inline-flex items-center space-x-1 px-3.5 py-2 rounded-xl text-xs font-black bg-brand-indigo text-white hover:bg-brand-purple transition-all shadow-sm flex-shrink-0">
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>Solve</span>
+                      </Link>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pl-7">
+                      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border"
+                        style={{ background: DomClr?.bg, color: DomClr?.text, borderColor: DomClr?.border }}>
+                        <DomainIcon className="w-3 h-3" />
+                        <span>{scenario.domain}</span>
+                      </span>
+
+                      <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${DiffCfg.cls}`}>
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: DiffCfg.dot }} />
+                        <span>{DiffCfg.label}</span>
+                      </span>
+
+                      <span className="inline-flex items-center space-x-1 text-[11px] text-text-game-3 font-semibold ml-auto">
+                        <Clock className="w-3 h-3" />
+                        <span>{scenario.duration}</span>
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Problem Name */}
-                  <div className="col-span-4 pr-4">
-                    <div className="font-black text-text-game text-sm group-hover:text-brand-indigo transition-colors">{scenario.name}</div>
-                    <div className="text-[11px] text-text-game-3 font-semibold mt-0.5">Role: {scenario.role}</div>
-                  </div>
+                  {/* Desktop Table Row */}
+                  <div className="hidden md:grid grid-cols-12 px-5 py-4 items-center">
+                    <div className="col-span-1">
+                      {isCompleted
+                        ? <CheckCircle2 className="w-5 h-5 text-brand-green" />
+                        : <Circle className="w-5 h-5 text-game-border-strong group-hover:text-brand-indigo/40 transition-colors" />
+                      }
+                    </div>
 
-                  {/* Domain */}
-                  <div className="col-span-2">
-                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border"
-                      style={{ background: DomClr?.bg, color: DomClr?.text, borderColor: DomClr?.border }}>
-                      <DomainIcon className="w-3 h-3" />
-                      <span className="hidden sm:inline">{scenario.domain}</span>
-                    </span>
-                  </div>
+                    <div className="col-span-4 pr-4">
+                      <div className="font-black text-text-game text-sm group-hover:text-brand-indigo transition-colors">{scenario.name}</div>
+                      <div className="text-[11px] text-text-game-3 font-semibold mt-0.5">Role: {scenario.role}</div>
+                    </div>
 
-                  {/* Difficulty */}
-                  <div className="col-span-1">
-                    <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${DiffCfg.cls}`}>
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: DiffCfg.dot }} />
-                      <span className="hidden sm:inline">{DiffCfg.label}</span>
-                    </span>
-                  </div>
+                    <div className="col-span-2">
+                      <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border"
+                        style={{ background: DomClr?.bg, color: DomClr?.text, borderColor: DomClr?.border }}>
+                        <DomainIcon className="w-3 h-3" />
+                        <span>{scenario.domain}</span>
+                      </span>
+                    </div>
 
-                  {/* Duration */}
-                  <div className="col-span-2 hidden md:flex items-center space-x-1 text-[11px] text-text-game-3 font-semibold">
-                    <Clock className="w-3 h-3" />
-                    <span>{scenario.duration}</span>
-                  </div>
+                    <div className="col-span-1">
+                      <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${DiffCfg.cls}`}>
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: DiffCfg.dot }} />
+                        <span>{DiffCfg.label}</span>
+                      </span>
+                    </div>
 
-                  {/* Action */}
-                  <div className="col-span-2 md:col-span-2">
-                    <Link href={`/scenarios/${scenario.id}`}
-                      className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-black bg-brand-indigo/10 text-brand-indigo hover:bg-brand-indigo hover:text-white transition-all border border-brand-indigo/20 hover:border-brand-indigo">
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Solve</span>
-                    </Link>
+                    <div className="col-span-2 flex items-center space-x-1 text-[11px] text-text-game-3 font-semibold">
+                      <Clock className="w-3 h-3" />
+                      <span>{scenario.duration}</span>
+                    </div>
+
+                    <div className="col-span-2">
+                      <Link href={`/scenarios/${scenario.id}`}
+                        className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-xl text-xs font-black bg-brand-indigo/10 text-brand-indigo hover:bg-brand-indigo hover:text-white transition-all border border-brand-indigo/20 hover:border-brand-indigo">
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>Solve</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

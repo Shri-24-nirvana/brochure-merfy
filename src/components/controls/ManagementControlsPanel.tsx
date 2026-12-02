@@ -63,14 +63,14 @@ export const ManagementControlsPanel: React.FC<ManagementControlsPanelProps> = (
   ];
 
   return (
-    <div className="w-full bg-white border-t lg:border-t-0 lg:border-l-2 border-slate-100 flex flex-col h-full overflow-hidden select-none">
+    <div className="w-full bg-white flex flex-col flex-1 h-full overflow-hidden select-none">
       {/* Tabs */}
-      <div className="flex items-center px-3 pt-3 pb-2 border-b-2 border-slate-100 overflow-x-auto scrollbar-none gap-1">
+      <div className="flex items-center px-3 pt-3 pb-2 border-b-2 border-slate-100 overflow-x-auto scrollbar-none gap-1.5 flex-shrink-0">
         {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 whitespace-nowrap ${
+            className={`px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 whitespace-nowrap flex-shrink-0 ${
               activeTab === tab.id
                 ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-md'
                 : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'

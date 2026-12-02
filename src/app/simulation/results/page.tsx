@@ -78,7 +78,7 @@ export default function SimulationResultsPage() {
   const { performanceAssessment: assessment } = results;
   const isSuccess = results.finalStatus === 'COMPLETED';
 
-  const chartData = (results.historySnapshots ?? []).slice(-24).map((s: any) => ({
+  const chartData = (results.historySnapshots ?? []).slice(-24).map((s) => ({
     name: `D${s.day}`,
     cash: s.cash,
     profit: s.profit,
@@ -100,16 +100,14 @@ export default function SimulationResultsPage() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Hero Result Card */}
-        <div className={`rounded-3xl p-6 sm:p-10 border-2 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${
-          isSuccess
-            ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 shadow-lg shadow-emerald-100'
-            : 'bg-gradient-to-br from-red-50 to-rose-50 border-red-200 shadow-lg shadow-red-100'
-        }`}>
+        <div className={`rounded-3xl p-6 sm:p-10 border-2 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${isSuccess
+          ? 'bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 shadow-lg shadow-emerald-100'
+          : 'bg-gradient-to-br from-red-50 to-rose-50 border-red-200 shadow-lg shadow-red-100'
+          }`}>
           <div className="space-y-3 max-w-xl">
             <div className="flex items-center space-x-2 flex-wrap gap-2">
-              <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border-2 ${
-                isSuccess ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-red-100 text-red-700 border-red-300'
-              }`}>
+              <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border-2 ${isSuccess ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-red-100 text-red-700 border-red-300'
+                }`}>
                 {isSuccess ? '🎉 Objectives Completed!' : '⚠ Simulation Failed'}
               </span>
               <span className="text-xs text-slate-500 font-semibold">{results.scenarioName}</span>
@@ -125,7 +123,7 @@ export default function SimulationResultsPage() {
           </div>
 
           {/* Grade Badge */}
-          <div className="flex items-center space-x-4 bg-white border-2 border-slate-100 rounded-3xl p-6 shadow-md flex-shrink-0">
+          <div className="flex items-center justify-center sm:justify-start space-x-4 bg-white border-2 border-slate-100 rounded-3xl p-5 sm:p-6 shadow-md flex-shrink-0 w-full md:w-auto">
             <div className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${gradeGrad} shadow-xl flex flex-col items-center justify-center text-white`}>
               <span className="text-3xl font-black">{assessment.grade}</span>
             </div>

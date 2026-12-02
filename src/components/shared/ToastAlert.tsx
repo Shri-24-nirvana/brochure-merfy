@@ -40,7 +40,7 @@ export const ToastAlert: React.FC<ToastAlertProps> = ({ event, onDismiss }) => {
         initial={{ opacity: 0, y: -20, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -20, scale: 0.95 }}
-        className="fixed top-16 right-4 z-50 max-w-sm w-full select-none"
+        className="fixed top-14 left-3 right-3 sm:left-auto sm:top-16 sm:right-4 z-50 sm:max-w-sm sm:w-full select-none"
       >
         <div className={`rounded-2xl p-4 shadow-xl border-2 backdrop-blur-sm flex items-start space-x-3.5 ${styles}`}>
           <Icon className="w-5 h-5 mt-0.5 flex-shrink-0" />

@@ -3,27 +3,38 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SimulationState } from '@/types/simulation';
-import { Plus, RotateCw, Play, Pause, Zap, CheckCircle2, Package, Droplets, Gauge } from 'lucide-react';
+import { CommandExecutionResult } from '@/types/commands';
+import { Plus, ZoomOut } from 'lucide-react';
 
 interface FactoryWorldProps {
   state: SimulationState;
   onSelectMachine: (machineId: string) => void;
   selectedMachineId: string | null;
-  onQuickReorder?: () => void;
+  onQuickReorder?: () => CommandExecutionResult | void;
+  onToggleSimulation?: () => void;
+  onSetSpeed?: (speed: number) => void;
 }
 
+type FlavorType = 'ruby' | 'citrus' | 'blue';
+type CapType = 'red' | 'gold' | 'blue';
+type MoldType = 'contour' | 'sleek' | 'vintage';
+type FizzType = 'still' | 'sparkling' | 'nitro';
+type LabelType = 'classic' | 'gold' | 'fruit' | 'organic';
+
 // ==========================================
-// 1. CARTOON APEX BEVERAGE GLASS BOTTLE
-// Sleek contour, glass shimmer, dynamic juice fill, rising fizz bubbles,
-// crimped crown cap, and Apex medallion wrap label
+// 1. VECTOR APEX BEVERAGE BOTTLE (VIEWBOX SCALABLE)
 // ==========================================
 interface ApexBottleProps {
-  fillLevel: number; // 0 to 100
+  fillLevel: number;
   capped: boolean;
   labelled: boolean;
-  flavor?: 'ruby' | 'citrus' | 'blue';
-  size?: number; // width in px
+  flavor?: FlavorType;
+  capColor?: CapType;
+  bottleMold?: MoldType;
+  fizzLevel?: FizzType;
+  labelStyle?: LabelType;
   glow?: boolean;
+  isDragging?: boolean;
 }
 
 const ApexBottle: React.FC<ApexBottleProps> = ({
@@ -31,10 +42,15 @@ const ApexBottle: React.FC<ApexBottleProps> = ({
   capped,
   labelled,
   flavor = 'ruby',
-  size = 36,
+  capColor = 'red',
+  bottleMold = 'contour',
+  fizzLevel = 'sparkling',
+  labelStyle = 'classic',
   glow = false,
+  isDragging = false,
 }) => {
-  const height = Math.round(size * 2.15); // ~77px for size 36
+  const uidRef = useRef(`b-${Math.random().toString(36).slice(2, 8)}`);
+  const uid = uidRef.current;
 
   const flavorColors = {
     ruby: {
@@ -63,134 +79,166 @@ const ApexBottle: React.FC<ApexBottleProps> = ({
     },
   }[flavor];
 
+  const capPalette = {
+    red: { fill: '#E11D48', stroke: '#9F1239', shine: '#FDA4AF' },
+    gold: { fill: '#F59E0B', stroke: '#B45309', shine: '#FDE68A' },
+    blue: { fill: '#2563EB', stroke: '#1E3A8A', shine: '#93C5FD' },
+  }[capColor];
+
+  const contourPath =
+    bottleMold === 'sleek'
+      ? 'M11 32 C11 26, 15 23, 17 20 L17 14 C17 12, 18 11, 20 11 C22 11, 23 12, 23 14 L23 20 C25 23, 29 26, 29 32 L29 73 C29 77, 26 79, 20 79 C14 79, 11 77, 11 73 Z'
+      : bottleMold === 'vintage'
+      ? 'M8 38 C8 28, 14 25, 17 20 L17 14 C17 12, 18 11, 20 11 C22 11, 23 12, 23 14 L23 20 C26 25, 32 28, 32 38 L32 70 C32 76, 28 79, 20 79 C12 79, 8 76, 8 70 Z'
+      : 'M10 34 C10 26, 15 23, 17 20 L17 14 C17 12, 18 11, 20 11 C22 11, 23 12, 23 14 L23 20 C25 23, 30 26, 30 34 L30 71 C30 76, 27 79, 20 79 C13 79, 10 76, 10 71 Z';
+
+  const liquidSurfaceY = 79 - 61 * (fillLevel / 100);
+
   return (
-    <div className="relative select-none flex flex-col items-center justify-end" style={{ width: size, height }}>
-      {glow && (
-        <div className="absolute inset-0 rounded-full bg-rose-400/40 blur-md pointer-events-none animate-pulse" />
+    <div
+      className={`relative select-none flex flex-col items-center justify-end w-[4.2cqw] h-[19cqh] transition-transform duration-100 ${
+        isDragging ? 'scale-110 drop-shadow-xl' : ''
+      }`}
+    >
+      {(glow || fizzLevel === 'nitro') && fillLevel > 0 && (
+        <div
+          className={`absolute inset-0 rounded-full opacity-50 pointer-events-none ${
+            fizzLevel === 'nitro' ? 'bg-cyan-300/40' : 'bg-rose-400/35'
+          }`}
+        />
       )}
 
-      {/* Sparkle Glint ✨ */}
-      {glow && (
-        <motion.div
-          className="absolute -top-2 -right-2 text-yellow-300 font-bold text-xs pointer-events-none"
-          animate={{ scale: [0.8, 1.3, 0.8], opacity: [0.6, 1, 0.6] }}
-          transition={{ duration: 1.2, repeat: Infinity }}
-        >
-          ✨
-        </motion.div>
-      )}
-
-      <svg width={size} height={height} viewBox="0 0 40 82" fill="none" className="drop-shadow-md overflow-visible">
+      <svg className="w-full h-full drop-shadow-md overflow-visible" viewBox="0 0 40 82" fill="none">
         <defs>
-          <clipPath id={`bottle-clip-${size}-${flavor}`}>
-            <path d="M10 34 C10 26, 15 23, 17 20 L17 14 C17 12, 18 11, 20 11 C22 11, 23 12, 23 14 L23 20 C25 23, 30 26, 30 34 L30 71 C30 76, 27 79, 20 79 C13 79, 10 76, 10 71 Z" />
+          <clipPath id={`clip-${uid}`}>
+            <path d={contourPath} />
           </clipPath>
 
-          <linearGradient id={`juice-grad-${size}-${flavor}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`juice-${uid}`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor={flavorColors.top} />
             <stop offset="50%" stopColor={flavorColors.mid} />
             <stop offset="100%" stopColor={flavorColors.dark} />
           </linearGradient>
 
-          <linearGradient id={`glass-body-${size}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F0F9FF" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.75" />
+          <linearGradient id={`gold-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="50%" stopColor="#FBBF24" />
+            <stop offset="100%" stopColor="#D97706" />
           </linearGradient>
 
-          <linearGradient id={`glass-shine-${size}`} x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={`glass-${uid}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#F0F9FF" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#E0F2FE" stopOpacity="0.78" />
+          </linearGradient>
+
+          <linearGradient id={`shine-${uid}`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.3" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.28" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* 1. Outer Glass Body Contour */}
         <path
-          d="M10 34 C10 26, 15 23, 17 20 L17 14 C17 12, 18 11, 20 11 C22 11, 23 12, 23 14 L23 20 C25 23, 30 26, 30 34 L30 71 C30 76, 27 79, 20 79 C13 79, 10 76, 10 71 Z"
-          fill={`url(#glass-body-${size})`}
-          stroke="#7DD3FC"
-          strokeWidth="2.2"
+          d={contourPath}
+          fill={`url(#glass-${uid})`}
+          stroke={isDragging ? '#6366F1' : '#7DD3FC'}
+          strokeWidth={isDragging ? '2.8' : '2.2'}
           strokeLinejoin="round"
         />
 
-        {/* 2. Dynamic Liquid Fill */}
         {fillLevel > 0 && (
-          <g clipPath={`url(#bottle-clip-${size}-${flavor})`}>
+          <g clipPath={`url(#clip-${uid})`}>
             <rect
-              x="8"
-              y={79 - 61 * (fillLevel / 100)}
-              width="24"
+              x="6"
+              y={liquidSurfaceY}
+              width="28"
               height={61 * (fillLevel / 100) + 4}
-              fill={`url(#juice-grad-${size}-${flavor})`}
+              fill={`url(#juice-${uid})`}
             />
 
-            {/* Liquid Meniscus Surface */}
             <ellipse
               cx="20"
-              cy={79 - 61 * (fillLevel / 100)}
-              rx="9.5"
-              ry="2.5"
-              fill={flavorColors.splash}
-              opacity="0.9"
+              cy={liquidSurfaceY}
+              rx="10.5"
+              ry={fizzLevel === 'nitro' ? 3.5 : 2.3}
+              fill={fizzLevel === 'nitro' ? '#FFFFFF' : flavorColors.splash}
+              opacity={fizzLevel === 'nitro' ? 0.92 : 0.85}
             />
 
-            {/* Rising Carbonation Fizz Bubbles */}
-            <circle cx="16" cy={Math.max(38, 72 - fillLevel * 0.35)} r="1.3" fill={flavorColors.bubble} opacity="0.8" />
-            <circle cx="24" cy={Math.max(42, 66 - fillLevel * 0.3)} r="1.6" fill={flavorColors.bubble} opacity="0.85" />
-            <circle cx="19" cy={Math.max(46, 58 - fillLevel * 0.25)} r="1.1" fill={flavorColors.bubble} opacity="0.75" />
+            {fizzLevel !== 'still' && (
+              <>
+                <circle cx="15" cy={Math.max(36, 74 - fillLevel * 0.35)} r="1.4" fill={flavorColors.bubble} opacity="0.9">
+                  <animate attributeName="cy" values="76;36" dur={fizzLevel === 'nitro' ? '0.65s' : '1.4s'} repeatCount="indefinite" />
+                </circle>
+                <circle cx="24" cy={Math.max(40, 68 - fillLevel * 0.3)} r="1.6" fill={flavorColors.bubble} opacity="0.9">
+                  <animate attributeName="cy" values="76;32" dur={fizzLevel === 'nitro' ? '0.8s' : '1.7s'} repeatCount="indefinite" />
+                </circle>
+                <circle cx="19" cy={Math.max(44, 60 - fillLevel * 0.25)} r="1.2" fill={flavorColors.bubble} opacity="0.85">
+                  <animate attributeName="cy" values="72;38" dur={fizzLevel === 'nitro' ? '0.55s' : '1.2s'} repeatCount="indefinite" />
+                </circle>
+              </>
+            )}
+
+            {fizzLevel === 'nitro' && (
+              <>
+                <circle cx="13" cy="64" r="1.1" fill="#FFFFFF" opacity="0.95">
+                  <animate attributeName="cy" values="75;28" dur="0.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="22" cy="58" r="1.3" fill="#FFFFFF" opacity="0.95">
+                  <animate attributeName="cy" values="78;30" dur="0.6s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="26" cy="52" r="1" fill="#FFFFFF" opacity="0.9">
+                  <animate attributeName="cy" values="74;26" dur="0.7s" repeatCount="indefinite" />
+                </circle>
+              </>
+            )}
           </g>
         )}
 
-        {/* 3. Apex Medallion Wrap Label */}
-        {labelled && (
+        {labelled && labelStyle === 'classic' && (
           <g>
-            <path
-              d="M10.5 44 C10.5 44, 20 46, 29.5 44 L29.5 59 C29.5 59, 20 61, 10.5 59 Z"
-              fill="#FFFFFF"
-              stroke="#CBD5E1"
-              strokeWidth="0.8"
-            />
-            {/* Color Ribbon */}
-            <path
-              d="M10.5 48 C10.5 48, 20 50, 29.5 48 L29.5 55 C29.5 55, 20 57, 10.5 55 Z"
-              fill={flavorColors.labelBand}
-            />
-            {/* Gold Apex Emblem */}
+            <path d="M10.5 44 C10.5 44, 20 46, 29.5 44 L29.5 59 C29.5 59, 20 61, 10.5 59 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.8" />
+            <path d="M10.5 48 C10.5 48, 20 50, 29.5 48 L29.5 55 C29.5 55, 20 57, 10.5 55 Z" fill={flavorColors.labelBand} />
             <circle cx="20" cy="51.5" r="2.8" fill="#FBBF24" stroke="#D97706" strokeWidth="0.6" />
-            <text x="20" y="53" textAnchor="middle" fontSize="3" fontWeight="900" fill="#78350F" fontFamily="sans-serif">
+            <text x="20" y="53" textAnchor="middle" fontSize="3.2" fontWeight="900" fill="#78350F" fontFamily="sans-serif">
               A
             </text>
           </g>
         )}
 
-        {/* 4. Specular Glass Shine Highlight */}
-        <path
-          d="M13 34 C13 28, 16 25, 18 22 L18 69 C15 69, 13 66, 13 61 Z"
-          fill={`url(#glass-shine-${size})`}
-        />
+        {labelled && labelStyle === 'gold' && (
+          <g>
+            <path d="M10.5 43 C10.5 43, 20 45.5, 29.5 43 L29.5 60 C29.5 60, 20 62.5, 10.5 60 Z" fill={`url(#gold-${uid})`} stroke="#B45309" strokeWidth="0.9" />
+            <path d="M10.5 48 C10.5 48, 20 50, 29.5 48 L29.5 54.5 C29.5 54.5, 20 56.5, 10.5 54.5 Z" fill="#78350F" />
+            <polygon points="20,48.5 21.4,51.2 24.2,51.5 22,53.3 22.6,56 20,54.6 17.4,56 18,53.3 15.8,51.5 18.6,51.2" fill="#FDE047" />
+          </g>
+        )}
 
-        {/* 5. Bottle Lip */}
-        <rect
-          x="16.5"
-          y="8.5"
-          width="7"
-          height="3.5"
-          rx="1"
-          fill="#E0F2FE"
-          stroke="#7DD3FC"
-          strokeWidth="1.2"
-        />
+        {labelled && labelStyle === 'fruit' && (
+          <g>
+            <path d="M10.5 44 C10.5 44, 20 46, 29.5 44 L29.5 59 C29.5 59, 20 61, 10.5 59 Z" fill="#FFF1F2" stroke="#FDA4AF" strokeWidth="0.8" />
+            <path d="M10.5 52 C14 48, 25 56, 29.5 51 L29.5 59 C29.5 59, 20 61, 10.5 59 Z" fill="#F43F5E" opacity="0.85" />
+            <circle cx="20" cy="51.5" r="3" fill="#E11D48" stroke="#9F1239" strokeWidth="0.6" />
+            <path d="M18.5 48.2 Q20 46 21.8 48.2" stroke="#16A34A" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          </g>
+        )}
 
-        {/* 6. Crown Cap */}
+        {labelled && labelStyle === 'organic' && (
+          <g>
+            <path d="M10.5 44 C10.5 44, 20 46, 29.5 44 L29.5 59 C29.5 59, 20 61, 10.5 59 Z" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="0.8" />
+            <path d="M10.5 48.5 C10.5 48.5, 20 50.5, 29.5 48.5 L29.5 55 C29.5 55, 20 57, 10.5 55 Z" fill="#10B981" />
+            <path d="M20 48 C22.8 48.5, 23.2 53, 20 55 C16.8 53, 17.2 48.5, 20 48 Z" fill="#D1FAE5" stroke="#065F46" strokeWidth="0.6" />
+          </g>
+        )}
+
+        <path d="M13 34 C13 28, 16 25, 18 22 L18 69 C15 69, 13 66, 13 61 Z" fill={`url(#shine-${uid})`} />
+
+        <rect x="16.5" y="8.5" width="7" height="3.5" rx="1" fill="#E0F2FE" stroke="#7DD3FC" strokeWidth="1.2" />
+
         {capped ? (
           <g>
-            <path
-              d="M15.5 5.5 C15.5 4, 17 3, 20 3 C23 3, 24.5 4, 24.5 5.5 L25 8.5 L15 8.5 Z"
-              fill="#E11D48"
-              stroke="#9F1239"
-              strokeWidth="1"
-            />
-            <ellipse cx="20" cy="4.5" rx="3" ry="1" fill="#FDA4AF" opacity="0.8" />
+            <path d="M15.5 5.5 C15.5 4, 17 3, 20 3 C23 3, 24.5 4, 24.5 5.5 L25 8.5 L15 8.5 Z" fill={capPalette.fill} stroke={capPalette.stroke} strokeWidth="1" />
+            <ellipse cx="20" cy="4.5" rx="3" ry="1" fill={capPalette.shine} opacity="0.85" />
           </g>
         ) : (
           <ellipse cx="20" cy="9" rx="3" ry="1" fill="#BAE6FD" />
@@ -201,42 +249,37 @@ const ApexBottle: React.FC<ApexBottleProps> = ({
 };
 
 // ==========================================
-// 2. BEVERAGE CRATE WITH BOTTLES PROPERLY NESTLED INSIDE
+// 2. PROPORTIONAL BEVERAGE CRATE
 // ==========================================
-const BeverageCrate: React.FC<{ bottleCount?: number; label?: string }> = ({
-  bottleCount = 6,
-  label = 'APEX',
-}) => {
+const BeverageCrate: React.FC<{
+  flavor?: FlavorType;
+  capColor?: CapType;
+  fizzLevel?: FizzType;
+  labelStyle?: LabelType;
+}> = ({ flavor = 'ruby', capColor = 'red', fizzLevel = 'sparkling', labelStyle = 'classic' }) => {
   return (
-    <div className="relative select-none w-28 h-20">
-      {/* Back Wall of Crate */}
-      <div className="absolute inset-x-0 bottom-0 h-14 rounded-xl bg-blue-950 border-2 border-blue-900 shadow-inner flex flex-col justify-start p-1 overflow-hidden">
-        <div className="w-full flex justify-around opacity-30">
-          <div className="w-6 h-4 border border-blue-400 rounded-xs" />
-          <div className="w-6 h-4 border border-blue-400 rounded-xs" />
-          <div className="w-6 h-4 border border-blue-400 rounded-xs" />
-        </div>
-      </div>
+    <div className="relative select-none w-[12cqw] h-[16cqh]">
+      <div className="absolute inset-x-0 bottom-0 h-[11cqh] rounded-xl bg-blue-950 border-2 border-blue-900 shadow-inner" />
 
-      {/* Bottles Sitting INSIDE the Crate (only upper neck and cap peek out) */}
-      <div className="absolute inset-x-0 bottom-1.5 z-10 px-2 flex justify-around items-end pointer-events-none">
-        {[...Array(Math.min(bottleCount, 3))].map((_, i) => (
-          <div key={i} className="transform scale-80 origin-bottom">
-            <ApexBottle fillLevel={100} capped={true} labelled={true} size={28} />
+      <div className="absolute inset-x-[1cqw] bottom-[2cqh] z-10 flex justify-around items-end pointer-events-none">
+        {[0, 1, 2].map(i => (
+          <div key={i} className="transform scale-75 origin-bottom">
+            <ApexBottle
+              fillLevel={100}
+              capped={true}
+              labelled={true}
+              flavor={flavor}
+              capColor={capColor}
+              fizzLevel={fizzLevel}
+              labelStyle={labelStyle}
+            />
           </div>
         ))}
       </div>
 
-      {/* Front Wall of Crate (covers the bottle bodies completely) */}
-      <div className="absolute inset-x-0 bottom-0 h-11 rounded-xl bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 border-2 border-blue-800 shadow-md z-20 p-1 flex flex-col justify-between">
-        <div className="w-full h-1 bg-blue-400/60 rounded-full" />
-        <div className="w-14 h-4 mx-auto bg-blue-900 rounded-md border border-blue-400/40 flex items-center justify-center shadow-inner">
-          <span className="text-[7px] text-blue-100 font-black tracking-widest uppercase">{label}</span>
-        </div>
-        <div className="flex justify-around items-center pt-0.5">
-          <div className="w-3.5 h-1.5 rounded-xs bg-blue-800/80 border border-blue-400/30" />
-          <div className="w-3.5 h-1.5 rounded-xs bg-blue-800/80 border border-blue-400/30" />
-          <div className="w-3.5 h-1.5 rounded-xs bg-blue-800/80 border border-blue-400/30" />
+      <div className="absolute inset-x-0 bottom-0 h-[8.5cqh] rounded-xl bg-gradient-to-b from-blue-500 via-blue-600 to-blue-700 border-2 border-blue-800 shadow-md z-20 flex flex-col items-center justify-center">
+        <div className="px-2 py-0.5 bg-blue-900 rounded border border-blue-400/40">
+          <span className="text-[12px] text-blue-100 font-black tracking-wider uppercase leading-none">APEX</span>
         </div>
       </div>
     </div>
@@ -244,14 +287,17 @@ const BeverageCrate: React.FC<{ bottleCount?: number; label?: string }> = ({
 };
 
 // ==========================================
-// 3. OVERHEAD CONNECTED FACTORY PIPES
-// Seamless stainless steel pipelines carrying fluids from hopper to mixing to filling
+// 3. OVERHEAD FLUID PIPES (VIEWBOX PROPORTIONAL)
 // ==========================================
-const FactoryConnectedPipes: React.FC<{ flowing: boolean }> = ({ flowing }) => {
+const FactoryConnectedPipes: React.FC<{ flowing: boolean; flavorColor: string }> = ({ flowing, flavorColor }) => {
   return (
-    <svg className="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      viewBox="0 0 900 180"
+      preserveAspectRatio="none"
+    >
       <defs>
-        <linearGradient id="pipe-chrome" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="pipe-chrome-2168" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#94A3B8" />
           <stop offset="30%" stopColor="#FFFFFF" />
           <stop offset="70%" stopColor="#CBD5E1" />
@@ -259,43 +305,32 @@ const FactoryConnectedPipes: React.FC<{ flowing: boolean }> = ({ flowing }) => {
         </linearGradient>
       </defs>
 
-      {/* Ceiling Main Header Line */}
-      <path d="M 40 18 L 880 18" stroke="url(#pipe-chrome)" strokeWidth="12" strokeLinecap="round" />
-
-      {/* Pipe 1: Hopper bottom -> Up to ceiling header -> Down to Mixing Tank */}
+      <path d="M 40 20 L 840 20" stroke="url(#pipe-chrome-2168)" strokeWidth="10" strokeLinecap="round" />
       <path
-        d="M 115 135 L 115 40 Q 115 18 140 18 L 410 18 Q 430 18 430 40 L 430 55"
+        d="M 150 115 L 150 40 Q 150 20 170 20 L 420 20 Q 440 20 440 40 L 440 55"
         fill="none"
-        stroke="url(#pipe-chrome)"
-        strokeWidth="10"
+        stroke="url(#pipe-chrome-2168)"
+        strokeWidth="9"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 520 55 L 520 40 Q 520 20 540 20 L 730 20 Q 750 20 750 40 L 750 75"
+        fill="none"
+        stroke="url(#pipe-chrome-2168)"
+        strokeWidth="9"
         strokeLinejoin="round"
       />
 
-      {/* Pipe 2: Mixing Tank outlet -> Up to ceiling -> Across to Packaging */}
-      <path
-        d="M 540 55 L 540 40 Q 540 18 560 18 L 760 18 Q 780 18 780 40 L 780 80"
-        fill="none"
-        stroke="url(#pipe-chrome)"
-        strokeWidth="10"
-        strokeLinejoin="round"
-      />
-
-      {/* Flanged Collars */}
-      <rect x="110" y="70" width="10" height="5" rx="1" fill="#475569" />
-      <rect x="260" y="15" width="5" height="8" rx="1" fill="#475569" />
-      <rect x="640" y="15" width="5" height="8" rx="1" fill="#475569" />
-
-      {/* Moving Fluid Pulses */}
       {flowing && (
         <>
-          <circle cx="115" cy="85" r="4" fill="#E11D48">
-            <animate attributeName="cy" values="135;40;18" dur="1.2s" repeatCount="indefinite" />
+          <circle cx="150" cy="70" r="4" fill={flavorColor}>
+            <animate attributeName="cy" values="115;40;20" dur="1.1s" repeatCount="indefinite" />
           </circle>
-          <circle cx="280" cy="18" r="4" fill="#E11D48">
-            <animate attributeName="cx" values="140;410" dur="1.2s" repeatCount="indefinite" />
+          <circle cx="290" cy="20" r="4" fill={flavorColor}>
+            <animate attributeName="cx" values="170;420" dur="1.1s" repeatCount="indefinite" />
           </circle>
-          <circle cx="650" cy="18" r="4" fill="#10B981">
-            <animate attributeName="cx" values="560;760" dur="1.2s" repeatCount="indefinite" />
+          <circle cx="640" cy="20" r="4" fill="#10B981">
+            <animate attributeName="cx" values="540;730" dur="1.1s" repeatCount="indefinite" />
           </circle>
         </>
       )}
@@ -304,864 +339,653 @@ const FactoryConnectedPipes: React.FC<{ flowing: boolean }> = ({ flowing }) => {
 };
 
 // ==========================================
-// 4. PURBLE-INSPIRED BEVERAGE MODULAR COUNTER CONTROLS
-// Modular cabinetry below the conveyor with bevelled buttons:
-// 1: Bottle Mold | 2: Juice Flavor | 3: Fizz Level | 4: Crown Cap | 5: Brand Label | 6: Supply & Turbo
+// 4. GPU-ACCELERATED 60FPS CONVEYOR WITH DRAGGABLE BOTTLES
+// Uses translate3d on DOM refs so 60fps glides with ZERO per-frame React re-renders
 // ==========================================
-interface BeverageModularControlsProps {
-  bottleMold: 'contour' | 'sleek' | 'vintage';
-  onSelectMold: (mold: 'contour' | 'sleek' | 'vintage') => void;
-  flavor: 'ruby' | 'citrus' | 'blue';
-  onSelectFlavor: (flavor: 'ruby' | 'citrus' | 'blue') => void;
-  capColor: 'red' | 'gold' | 'blue';
-  onSelectCap: (color: 'red' | 'gold' | 'blue') => void;
-  onTurboBoost: () => void;
-  onQuickReorder?: () => void;
-}
-
-const BeverageModularControls: React.FC<BeverageModularControlsProps> = ({
-  bottleMold,
-  onSelectMold,
-  flavor,
-  onSelectFlavor,
-  capColor,
-  onSelectCap,
-  onTurboBoost,
-  onQuickReorder,
-}) => {
-  return (
-    <div className="relative w-full bg-gradient-to-b from-sky-200 via-cyan-100 to-sky-300 border-2 border-sky-400 rounded-2xl p-2 shadow-md select-none overflow-hidden">
-      {/* Top Edge Highlight */}
-      <div className="w-full h-1 bg-white/70 rounded-full mb-1.5 shadow-xs" />
-
-      <div className="grid grid-cols-6 gap-2">
-        {/* COL 1: Bottle Silhouette / Mold */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 flex flex-col space-y-1">
-          <button
-            onClick={() => onSelectMold('contour')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              bottleMold === 'contour'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Contour Bottle"
-          >
-            <div className="w-3.5 h-6 rounded-t-full rounded-b-md border-2 border-sky-500 bg-sky-100" />
-          </button>
-          <button
-            onClick={() => onSelectMold('sleek')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              bottleMold === 'sleek'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Sleek Bottle"
-          >
-            <div className="w-3 h-6 rounded-md border-2 border-sky-500 bg-sky-100" />
-          </button>
-          <button
-            onClick={() => onSelectMold('vintage')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              bottleMold === 'vintage'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Vintage Flask"
-          >
-            <div className="w-5 h-5 rounded-b-lg border-2 border-sky-500 bg-sky-100" />
-          </button>
-        </div>
-
-        {/* COL 2: Juice Flavor Syrups */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 flex flex-col space-y-1">
-          <button
-            onClick={() => onSelectFlavor('ruby')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              flavor === 'ruby'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Ruby Berry Juice"
-          >
-            <div className="w-5 h-4 rounded-b-md bg-rose-600 border border-rose-800 shadow-xs" />
-          </button>
-          <button
-            onClick={() => onSelectFlavor('citrus')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              flavor === 'citrus'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Golden Citrus / Lemon"
-          >
-            <div className="w-5 h-4 rounded-b-md bg-amber-400 border border-amber-600 shadow-xs" />
-          </button>
-          <button
-            onClick={() => onSelectFlavor('blue')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              flavor === 'blue'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Ocean Blue Fizz"
-          >
-            <div className="w-5 h-4 rounded-b-md bg-cyan-500 border border-cyan-700 shadow-xs" />
-          </button>
-        </div>
-
-        {/* COL 3: Carbonation / Fizz Levels */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 flex flex-col space-y-1">
-          <div className="w-full py-1 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Still Juice">
-            🧃
-          </div>
-          <div className="w-full py-1 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Sparkling Soda">
-            🫧
-          </div>
-          <div className="w-full py-1 rounded-lg bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Nitro Sparkle">
-            ✨
-          </div>
-        </div>
-
-        {/* COL 4: Crown Cap Styles */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 flex flex-col space-y-1">
-          <button
-            onClick={() => onSelectCap('red')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              capColor === 'red'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Crimson Crown Cap"
-          >
-            <div className="w-5 h-3 rounded-full bg-rose-600 border border-rose-800" />
-          </button>
-          <button
-            onClick={() => onSelectCap('gold')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              capColor === 'gold'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Gold Seal Crown Cap"
-          >
-            <div className="w-5 h-3 rounded-full bg-amber-400 border border-amber-600" />
-          </button>
-          <button
-            onClick={() => onSelectCap('blue')}
-            className={`w-full py-1 rounded-lg border flex items-center justify-center transition-all ${
-              capColor === 'blue'
-                ? 'bg-amber-100 border-amber-400 shadow-sm scale-102'
-                : 'bg-amber-50 hover:bg-amber-100/70 border-amber-200/60'
-            }`}
-            title="Royal Blue Crown Cap"
-          >
-            <div className="w-5 h-3 rounded-full bg-blue-600 border border-blue-800" />
-          </button>
-        </div>
-
-        {/* COL 5: Branding Labels */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 grid grid-cols-2 gap-1 items-center">
-          <div className="py-1 rounded bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Apex Classic">
-            🏷️
-          </div>
-          <div className="py-1 rounded bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Gold Medallion">
-            🥇
-          </div>
-          <div className="py-1 rounded bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Fruit Splash">
-            🍓
-          </div>
-          <div className="py-1 rounded bg-amber-50 border border-amber-200/60 flex items-center justify-center text-xs cursor-pointer hover:bg-amber-100/70" title="Organic Seal">
-            🍀
-          </div>
-        </div>
-
-        {/* COL 6: Ingredients Reorder & Turbo Press */}
-        <div className="bg-sky-100/80 rounded-xl border border-sky-300/80 p-1 flex flex-col space-y-1">
-          {onQuickReorder && (
-            <button
-              onClick={onQuickReorder}
-              className="w-full py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200/60 flex items-center justify-center text-xs transition-transform active:scale-95 shadow-2xs"
-              title="Reorder Ingredients (+2k)"
-            >
-              🧂
-            </button>
-          )}
-          <button
-            onClick={onTurboBoost}
-            className="w-full py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 border border-emerald-600 text-white font-bold text-xs shadow-sm flex items-center justify-center transition-transform active:scale-95"
-            title="Accelerate Output"
-          >
-            ⚡
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+const getStageForX = (x: number) => {
+  if (x >= 76) return 4;
+  if (x >= 52) return 3;
+  if (x >= 28) return 2;
+  return 1;
 };
-
-// ==========================================
-// 5. FLOOR FOOT PEDAL CONTROLLER
-// Green left and right arrow buttons connected via flexible rubber cord
-// ==========================================
-const FloorPedal: React.FC<{
-  onStepLeft: () => void;
-  onStepRight: () => void;
-  isRunning: boolean;
-}> = ({ onStepLeft, onStepRight, isRunning }) => {
-  return (
-    <div className="relative flex items-center select-none pt-1">
-      {/* 3D Flexible Rubber Cord */}
-      <svg className="w-16 h-8 -mr-1" viewBox="0 0 64 32" fill="none">
-        <path d="M 4 2 Q 24 28 62 16" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
-        <path d="M 4 2 Q 24 28 62 16" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-
-      {/* Light Cyan Pedal Base */}
-      <div className="bg-gradient-to-b from-sky-200 to-cyan-300 border-2 border-sky-400 rounded-2xl p-1.5 shadow-lg flex items-center space-x-2">
-        <button
-          onClick={onStepLeft}
-          className="w-8 h-8 rounded-full bg-gradient-to-b from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 border-2 border-emerald-600 shadow-md flex items-center justify-center font-black text-white text-sm transition-transform active:scale-90"
-          title="Jog Conveyor Left"
-        >
-          ⬅
-        </button>
-        <button
-          onClick={onStepRight}
-          className="w-8 h-8 rounded-full bg-gradient-to-b from-lime-400 to-emerald-500 hover:from-lime-300 hover:to-emerald-400 border-2 border-emerald-600 shadow-md flex items-center justify-center font-black text-white text-sm transition-transform active:scale-90"
-          title="Run Conveyor Right"
-        >
-          ➡
-        </button>
-      </div>
-    </div>
-  );
-};
-
-// ==========================================
-// 6. FAST, SILKY-SMOOTH BOTTLING CONVEYOR BELT (60 FPS SUBPIXEL MOVEMENT)
-// With Star Exit Platform ⭐, Lavender Recycle Can ♻️, and Bottle Pedestals
-// ==========================================
-interface MovingTrackBottle {
-  id: number;
-  x: number; // 0% to 100%
-  stage: number; // 1=Empty, 2=Filling, 3=Full Fizz, 4=Capped & Labelled, 5=Packed
-}
 
 interface BottlingConveyorProps {
   moving: boolean;
   speed: number;
-  flavor: 'ruby' | 'citrus' | 'blue';
-  capColor: 'red' | 'gold' | 'blue';
-  bottleMold: 'contour' | 'sleek' | 'vintage';
+  flavor: FlavorType;
+  capColor: CapType;
+  bottleMold: MoldType;
+  fizzLevel: FizzType;
+  labelStyle: LabelType;
+  nudgeSignal: { id: number; delta: number } | null;
+  onBottleDropAction: (msg: string) => void;
 }
 
-const BottlingConveyor: React.FC<BottlingConveyorProps> = ({ moving, speed, flavor, capColor, bottleMold }) => {
-  // 6 evenly distributed bottles traversing the line
-  const [trackBottles, setTrackBottles] = useState<MovingTrackBottle[]>([
-    { id: 1, x: 8, stage: 1 },
-    { id: 2, x: 26, stage: 2 },
-    { id: 3, x: 44, stage: 2 },
-    { id: 4, x: 62, stage: 3 },
-    { id: 5, x: 80, stage: 4 },
-    { id: 6, x: 96, stage: 5 },
-  ]);
+const BottlingConveyor: React.FC<BottlingConveyorProps> = ({
+  moving,
+  speed,
+  flavor,
+  capColor,
+  bottleMold,
+  fizzLevel,
+  labelStyle,
+  nudgeSignal,
+  onBottleDropAction,
+}) => {
+  const initialPositions = [8, 26, 44, 62, 80, 94];
+  const positionsRef = useRef<number[]>([...initialPositions]);
+  const [stages, setStages] = useState<number[]>(() => initialPositions.map(getStageForX));
+  const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
+  const draggedIdxRef = useRef<number | null>(null);
+  const dragStartRef = useRef<{ x: number; startPct: number } | null>(null);
 
-  const lastTime = useRef(performance.now());
-  const rafHandle = useRef<number | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const bottleElRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const lastTimeRef = useRef(performance.now());
+  const rafRef = useRef<number | null>(null);
 
-  // Fast, lively subpixel conveyor loop
+  const applyDomTransforms = () => {
+    const trackWidth = trackRef.current?.clientWidth || 600;
+    positionsRef.current.forEach((pct, i) => {
+      const el = bottleElRefs.current[i];
+      if (!el) return;
+      const px = (pct / 100) * trackWidth;
+      el.style.transform = `translate3d(${px}px, 0, 0) translateX(-50%)`;
+    });
+  };
+
   useEffect(() => {
-    const loop = (time: number) => {
-      const deltaMs = Math.min(40, time - lastTime.current);
-      lastTime.current = time;
+    applyDomTransforms();
+  }, [draggedIdx]);
+
+  // Manual Floor Pedal step
+  useEffect(() => {
+    if (!nudgeSignal) return;
+    positionsRef.current = positionsRef.current.map(p => {
+      let next = (p + nudgeSignal.delta) % 100;
+      if (next < 0) next += 100;
+      return next;
+    });
+    applyDomTransforms();
+    setStages(positionsRef.current.map(getStageForX));
+  }, [nudgeSignal]);
+
+  // 60fps GPU loop
+  useEffect(() => {
+    const tick = (now: number) => {
+      const deltaMs = Math.min(40, now - lastTimeRef.current);
+      lastTimeRef.current = now;
 
       if (moving) {
-        const simSpeed = speed || 1;
-        // At 1x: ~0.38% per frame (traverse 100% in ~4.4 seconds)
-        const advanceRate = (0.38 * simSpeed * deltaMs) / 16.66;
+        const advanceRate = (0.38 * (speed || 1) * deltaMs) / 16.66;
+        let stageChanged = false;
 
-        setTrackBottles(prev =>
-          prev.map(b => {
-            let nextX = b.x + advanceRate;
-            if (nextX > 100) nextX = 0; // Seamless loop
+        positionsRef.current.forEach((pct, idx) => {
+          if (draggedIdxRef.current === idx) return;
+          let next = pct + advanceRate;
+          if (next > 100) next = 0;
+          positionsRef.current[idx] = next;
+          const nextStage = getStageForX(next);
+          if (nextStage !== stages[idx]) stageChanged = true;
+        });
 
-            let stage = 1;
-            if (nextX >= 76) stage = 4; // Capped & Labelled
-            else if (nextX >= 56) stage = 3; // Carbonated Full
-            else if (nextX >= 28) stage = 2; // Under Nozzle Filling
-            else stage = 1; // Empty entering
-
-            return { ...b, x: nextX, stage };
-          })
-        );
+        applyDomTransforms();
+        if (stageChanged) {
+          setStages(positionsRef.current.map(getStageForX));
+        }
+      } else {
+        applyDomTransforms();
       }
 
-      rafHandle.current = requestAnimationFrame(loop);
+      rafRef.current = requestAnimationFrame(tick);
     };
 
-    rafHandle.current = requestAnimationFrame(loop);
+    rafRef.current = requestAnimationFrame(tick);
     return () => {
-      if (rafHandle.current) cancelAnimationFrame(rafHandle.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [moving, speed]);
+  }, [moving, speed, stages]);
 
-  const beltDuration = Math.max(0.12, 0.42 / (speed || 1));
+  const handleBottlePointerDown = (idx: number, e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    draggedIdxRef.current = idx;
+    setDraggedIdx(idx);
+    dragStartRef.current = { x: e.clientX, startPct: positionsRef.current[idx] };
+  };
+
+  const handleBottlePointerMove = (idx: number, e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggedIdxRef.current !== idx || !dragStartRef.current || !trackRef.current) return;
+    const trackWidth = trackRef.current.clientWidth || 600;
+    const dxPx = e.clientX - dragStartRef.current.x;
+    const dxPct = (dxPx / trackWidth) * 100;
+    const nextPct = Math.max(2, Math.min(108, dragStartRef.current.startPct + dxPct));
+    positionsRef.current[idx] = nextPct;
+    applyDomTransforms();
+    const s = getStageForX(nextPct);
+    setStages(prev => (prev[idx] === s ? prev : prev.map((v, i) => (i === idx ? s : v))));
+  };
+
+  const handleBottlePointerUp = (idx: number, e: React.PointerEvent<HTMLDivElement>) => {
+    if (draggedIdxRef.current !== idx) return;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore if pointer already released
+    }
+    const finalPct = positionsRef.current[idx];
+    if (finalPct > 98) {
+      positionsRef.current[idx] = 6;
+      onBottleDropAction('⭐ Bottle Delivered to Star Crate!');
+    } else if (finalPct < 6) {
+      positionsRef.current[idx] = 8;
+      onBottleDropAction('♻️ Bottle Reset to Feed Gate');
+    } else {
+      const stageNames = ['Empty', 'Filling', 'Fizzed & Labelled', 'Sealed & Ready'];
+      onBottleDropAction(`Bottle moved to ${stageNames[getStageForX(finalPct) - 1]}`);
+    }
+    draggedIdxRef.current = null;
+    dragStartRef.current = null;
+    setDraggedIdx(null);
+    applyDomTransforms();
+    setStages(positionsRef.current.map(getStageForX));
+  };
+
+  const beltDuration = Math.max(0.08, 0.42 / (speed || 1));
 
   return (
-    <div className="relative w-full select-none pt-1">
-      {/* Upper Stainless Steel Guide Rail with Ball Bearings */}
-      <div className="relative h-3 w-full bg-gradient-to-b from-slate-200 via-white to-slate-300 border-y border-slate-400 rounded-full shadow-xs flex items-center justify-around z-10 px-6">
-        {[...Array(24)].map((_, i) => (
-          <div key={i} className="w-1.5 h-1.5 rounded-full bg-slate-500 border border-slate-300 shadow-2xs" />
-        ))}
-      </div>
-
-      {/* Main Belt Surface (Smooth moving grooves) */}
-      <div className="relative h-28 bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 border-x-4 border-slate-600 flex items-center px-4 overflow-hidden shadow-inner">
-        {/* Rapid, smooth moving grooved slats */}
-        <motion.div
-          className="absolute inset-0 opacity-40 pointer-events-none"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(255,255,255,0.2) 20px, rgba(255,255,255,0.2) 24px)',
-          }}
-          animate={moving ? { backgroundPositionX: ['0px', '24px'] } : {}}
-          transition={{ repeat: Infinity, duration: beltDuration, ease: 'linear' }}
-        />
-
-        {/* Underlying Roller Bearings */}
-        <div className="absolute inset-x-0 bottom-1 flex justify-around opacity-35 pointer-events-none">
-          {[...Array(18)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="w-3.5 h-3.5 rounded-full border border-slate-400 bg-slate-600"
-              animate={moving ? { rotate: 360 } : {}}
-              transition={{ repeat: Infinity, duration: beltDuration, ease: 'linear' }}
-            />
+    <div className="relative w-full h-[30cqh] flex items-center gap-[1cqw] select-none">
+      {/* Main Conveyor Track */}
+      <div className="flex-1 min-w-0 h-full flex flex-col justify-center">
+        {/* Guide rail */}
+        <div className="h-[2.2cqh] w-full bg-gradient-to-b from-slate-200 via-white to-slate-300 border-y border-slate-400 rounded-full flex items-center justify-around px-[2cqw] z-10">
+          {[...Array(14)].map((_, i) => (
+            <div key={i} className="w-[0.7cqw] h-[0.7cqw] rounded-full bg-slate-500" />
           ))}
         </div>
 
-        {/* Bottles Gliding Smoothly Across Belt */}
-        <div className="relative w-full h-full flex items-center">
-          {trackBottles.map(bottle => {
-            const fillLevel =
-              bottle.stage === 1 ? 0 : bottle.stage === 2 ? 65 : bottle.stage === 3 ? 95 : 100;
-            const capped = bottle.stage >= 4;
-            const labelled = bottle.stage >= 4;
-            const isFilling = bottle.stage === 2;
+        {/* Dark rubber belt with GPU moving cleats + draggable bottles */}
+        <div
+          ref={trackRef}
+          className="relative h-[22cqh] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 border-x-2 border-slate-600 overflow-hidden shadow-inner"
+        >
+          <motion.div
+            className="absolute inset-0 opacity-40 pointer-events-none"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(255,255,255,0.22) 20px, rgba(255,255,255,0.22) 24px)',
+            }}
+            animate={moving ? { backgroundPositionX: ['0px', '24px'] } : {}}
+            transition={{ repeat: Infinity, duration: beltDuration, ease: 'linear' }}
+          />
+
+          {initialPositions.map((_, idx) => {
+            const st = stages[idx];
+            const fillLevel = st === 1 ? 0 : st === 2 ? 65 : st === 3 ? 95 : 100;
+            const capped = st >= 4;
+            const labelled = st >= 3;
+            const isFilling = st === 2;
+            const isDragging = draggedIdx === idx;
 
             return (
               <div
-                key={bottle.id}
-                className="absolute bottom-2 flex flex-col items-center"
-                style={{
-                  left: `${bottle.x}%`,
-                  transform: 'translateX(-50%)',
+                key={idx}
+                ref={el => {
+                  bottleElRefs.current[idx] = el;
                 }}
+                onPointerDown={e => handleBottlePointerDown(idx, e)}
+                onPointerMove={e => handleBottlePointerMove(idx, e)}
+                onPointerUp={e => handleBottlePointerUp(idx, e)}
+                onPointerCancel={e => handleBottlePointerUp(idx, e)}
+                style={{ willChange: 'transform', touchAction: 'none' }}
+                className="absolute bottom-[1.2cqh] left-0 flex flex-col items-center cursor-grab active:cursor-grabbing z-20 px-1"
               >
-                {/* White Circular Bottle Coaster Pedestal */}
-                <div className="w-8 h-2 rounded-full bg-white/95 shadow-md border border-slate-300 -mb-1" />
-
-                {/* Animated Bottle */}
+                <div className="w-[4cqw] h-[1.2cqh] rounded-full bg-white/95 border border-slate-300 -mb-[0.6cqh]" />
                 <ApexBottle
                   fillLevel={fillLevel}
                   capped={capped}
                   labelled={labelled}
                   flavor={flavor}
-                  size={36}
+                  capColor={capColor}
+                  bottleMold={bottleMold}
+                  fizzLevel={fizzLevel}
+                  labelStyle={labelStyle}
                   glow={moving && isFilling}
+                  isDragging={isDragging}
                 />
-
-                <span className="text-[7.5px] font-mono font-bold text-slate-700 bg-white/95 px-1 rounded shadow-xs mt-0.5">
-                  {bottle.stage === 1
-                    ? '1. Empty'
-                    : bottle.stage === 2
-                    ? '2. Filling'
-                    : bottle.stage === 3
-                    ? '3. Carbonated'
-                    : '4. Packed'}
-                </span>
               </div>
             );
           })}
         </div>
+
+        {/* Lower hazard rail */}
+        <div
+          className="h-[2.4cqh] w-full rounded-b-lg border-b-2 border-slate-500"
+          style={{
+            background: 'repeating-linear-gradient(45deg, #F59E0B, #F59E0B 8px, #1E1E2E 8px, #1E1E2E 16px)',
+          }}
+        />
       </div>
 
-      {/* Right Star Delivery Platform & Lavender Recycle Can */}
-      <div className="absolute right-[-14px] -top-3 flex items-center space-x-2 z-20">
-        {/* Sky-Blue Star Delivery Platform ⭐ */}
-        <div className="w-16 h-12 rounded-xl bg-gradient-to-b from-sky-300 to-cyan-500 border-2 border-sky-200 shadow-lg flex items-center justify-center">
-          <motion.span
-            className="text-2xl text-yellow-300 drop-shadow-md"
-            animate={{ scale: [1, 1.15, 1], rotate: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            ⭐
-          </motion.span>
+      {/* Star Delivery Platform ⭐ & Lavender Recycle Can ♻️ */}
+      <div className="flex-shrink-0 flex items-center gap-[0.8cqw] z-20">
+        <div className="w-[6cqw] h-[12cqh] min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-b from-sky-300 to-cyan-500 border-2 border-sky-200 shadow-lg flex items-center justify-center">
+          <span className="text-xl drop-shadow">⭐</span>
         </div>
 
-        {/* Lavender Recycle / Waste Chute ♻️ */}
-        <div className="w-12 h-16 rounded-xl bg-gradient-to-b from-purple-300 via-purple-400 to-indigo-500 border-2 border-purple-600 shadow-md flex flex-col items-center justify-between p-1">
-          <div className="w-full h-2 rounded-full bg-purple-700/60" />
-          <div className="w-7 h-7 rounded-full bg-purple-900/80 border border-purple-300/50 flex items-center justify-center text-white text-xs font-bold shadow-inner">
-            ♻️
-          </div>
-          <div className="w-full h-1 bg-purple-200/50 rounded-full" />
+        <div className="w-[5.2cqw] h-[15cqh] min-w-[40px] min-h-[48px] rounded-xl bg-gradient-to-b from-purple-300 via-purple-400 to-indigo-500 border-2 border-purple-600 shadow-md flex flex-col items-center justify-center">
+          <span className="text-sm font-black text-white">♻️</span>
         </div>
-      </div>
-
-      {/* Lower Rail & Hazard Stripes */}
-      <div
-        className="h-3 w-full rounded-b-xl border-b-2 border-slate-500 shadow-sm"
-        style={{
-          background: 'repeating-linear-gradient(45deg, #F59E0B, #F59E0B 8px, #1E1E2E 8px, #1E1E2E 16px)',
-        }}
-      />
-
-      {/* Structural Support Legs */}
-      <div className="flex justify-around px-8 -mt-0.5">
-        {[...Array(6)].map((_, i) => (
-          <div key={i} className="flex flex-col items-center">
-            <div className="w-3.5 h-3 bg-gradient-to-r from-slate-500 via-slate-400 to-slate-600 border-x border-slate-700" />
-            <div className="w-7 h-1.5 bg-slate-600 rounded-t-xs border-b border-slate-800" />
-          </div>
-        ))}
       </div>
     </div>
   );
 };
 
 // ==========================================
-// 5. MAIN FACTORY WORLD COMPONENT (APEX BEVERAGES BOTTLING PLANT)
+// 5. MAIN HERO FACTORY WORLD (100% FULL 2.168:1 STAGE, ZERO SCROLL)
 // ==========================================
 export const FactoryWorld: React.FC<FactoryWorldProps> = ({
   state,
   onSelectMachine,
-  selectedMachineId,
   onQuickReorder,
+  onSetSpeed,
 }) => {
-  const { machines, inventory, production, orders, status, speed, currentDay } = state;
+  const { machines, inventory, production, status, speed } = state;
   const isRunning = status === 'RUNNING';
-
   const hasActiveLines = production.activeMachinesCount > 0;
   const hasMaterials = inventory.rawMaterials.quantity > 0;
   const isProducing = isRunning && hasActiveLines && hasMaterials;
 
-  // Selected beverage customization state
-  const [flavor, setFlavor] = useState<'ruby' | 'citrus' | 'blue'>('ruby');
-  const [capColor, setCapColor] = useState<'red' | 'gold' | 'blue'>('red');
-  const [bottleMold, setBottleMold] = useState<'contour' | 'sleek' | 'vintage'>('contour');
+  const [flavor, setFlavor] = useState<FlavorType>('ruby');
+  const [capColor, setCapColor] = useState<CapType>('red');
+  const [bottleMold, setBottleMold] = useState<MoldType>('contour');
+  const [fizzLevel, setFizzLevel] = useState<FizzType>('sparkling');
+  const [labelStyle, setLabelStyle] = useState<LabelType>('classic');
+  const [turboBoost, setTurboBoost] = useState(false);
   const [manualJog, setManualJog] = useState(false);
+  const [nudgeSignal, setNudgeSignal] = useState<{ id: number; delta: number } | null>(null);
+  const [canvasNotice, setCanvasNotice] = useState<string | null>(null);
 
-  const rawPercentage = Math.min(100, Math.round((inventory.rawMaterials.quantity / 8000) * 100));
-  const fulfilledOrders = orders.filter(o => o.status === 'FULFILLED');
+  // 2-Finger Pinch-to-Zoom & 1-Finger Pan on the Arena
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const pinchStartDistRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef(1);
+  const panStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
-  const handlePedalJog = (forward: boolean) => {
-    setManualJog(true);
-    setTimeout(() => setManualJog(false), 1200);
+  const jogTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const noticeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showNotice = (msg: string) => {
+    setCanvasNotice(msg);
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    noticeTimeoutRef.current = setTimeout(() => setCanvasNotice(null), 2000);
   };
 
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchStartDistRef.current = Math.hypot(dx, dy);
+      pinchStartZoomRef.current = zoom;
+    } else if (e.touches.length === 1 && zoom > 1.05) {
+      panStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        startX: pan.x,
+        startY: pan.y,
+      };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && pinchStartDistRef.current) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const nextZoom = Math.max(1, Math.min(1.85, pinchStartZoomRef.current * (dist / pinchStartDistRef.current)));
+      setZoom(nextZoom);
+      if (nextZoom <= 1.02) setPan({ x: 0, y: 0 });
+    } else if (e.touches.length === 1 && panStartRef.current && zoom > 1.05) {
+      const dx = e.touches[0].clientX - panStartRef.current.x;
+      const dy = e.touches[0].clientY - panStartRef.current.y;
+      setPan({
+        x: Math.max(-140, Math.min(140, panStartRef.current.startX + dx)),
+        y: Math.max(-70, Math.min(70, panStartRef.current.startY + dy)),
+      });
+    }
+  };
+
+  const handleTouchEnd = () => {
+    pinchStartDistRef.current = null;
+    panStartRef.current = null;
+  };
+
+  const cycleMold = () => {
+    const order: MoldType[] = ['contour', 'sleek', 'vintage'];
+    const next = order[(order.indexOf(bottleMold) + 1) % order.length];
+    setBottleMold(next);
+    showNotice(`Mold: ${next}`);
+  };
+
+  const cycleFlavor = () => {
+    const order: FlavorType[] = ['ruby', 'citrus', 'blue'];
+    const names = { ruby: 'Ruby Berry', citrus: 'Citrus Fizz', blue: 'Blue Splash' };
+    const next = order[(order.indexOf(flavor) + 1) % order.length];
+    setFlavor(next);
+    showNotice(`Syrup: ${names[next]}`);
+  };
+
+  const cycleFizz = () => {
+    const order: FizzType[] = ['still', 'sparkling', 'nitro'];
+    const names = { still: 'Still Juice 🧃', sparkling: 'Sparkling 🫧', nitro: 'Nitro Fizz ✨' };
+    const next = order[(order.indexOf(fizzLevel) + 1) % order.length];
+    setFizzLevel(next);
+    showNotice(`Fizz: ${names[next]}`);
+  };
+
+  const cycleCap = () => {
+    const order: CapType[] = ['red', 'gold', 'blue'];
+    const next = order[(order.indexOf(capColor) + 1) % order.length];
+    setCapColor(next);
+    showNotice(`Crown Cap: ${next}`);
+  };
+
+  const cycleLabel = () => {
+    const order: LabelType[] = ['classic', 'gold', 'fruit', 'organic'];
+    const names = { classic: 'Classic 🏷️', gold: 'Gold Foil 🥇', fruit: 'Fruit 🍓', organic: 'Organic 🍀' };
+    const next = order[(order.indexOf(labelStyle) + 1) % order.length];
+    setLabelStyle(next);
+    showNotice(`Label: ${names[next]}`);
+  };
+
+  const handlePedalJog = (forward: boolean) => {
+    setNudgeSignal({ id: Date.now() + Math.random(), delta: forward ? 8 : -8 });
+    if (forward) {
+      setManualJog(true);
+      if (jogTimeoutRef.current) clearTimeout(jogTimeoutRef.current);
+      jogTimeoutRef.current = setTimeout(() => setManualJog(false), 1100);
+    }
+  };
+
+  const handleToggleTurbo = () => {
+    const nextTurbo = !turboBoost;
+    setTurboBoost(nextTurbo);
+    if (onSetSpeed) onSetSpeed(nextTurbo ? 5 : 1);
+    showNotice(nextTurbo ? '⚡ Turbo 5x ON' : '⚡ Normal 1x Speed');
+  };
+
+  const handleReorder = () => {
+    if (!onQuickReorder) return;
+    const res = onQuickReorder();
+    if (res && !res.success) showNotice(res.error || res.message || 'Need $4,000 Cash');
+    else showNotice('🧂 +2,000 Syrup Added');
+  };
+
+  const rawPercentage = Math.min(100, Math.round((inventory.rawMaterials.quantity / 8000) * 100));
   const isConveyorMoving = isProducing || manualJog;
+  const effectiveBeltSpeed = (speed || 1) * (turboBoost ? 2.2 : 1);
+
+  const flavorThemes = {
+    ruby: {
+      fruit: 'from-rose-400 via-rose-500 to-rose-700 border-rose-300/60',
+      liquid: 'from-rose-500 via-rose-600 to-rose-500',
+      foam: 'bg-rose-300',
+      stream: 'from-rose-500 via-rose-600 to-rose-700',
+      hex: '#E11D48',
+      pill: 'bg-rose-500 text-white border-rose-700',
+    },
+    citrus: {
+      fruit: 'from-yellow-300 via-amber-400 to-amber-600 border-yellow-200/60',
+      liquid: 'from-amber-400 via-amber-500 to-amber-400',
+      foam: 'bg-yellow-200',
+      stream: 'from-yellow-400 via-amber-500 to-amber-600',
+      hex: '#F59E0B',
+      pill: 'bg-amber-500 text-slate-950 border-amber-700',
+    },
+    blue: {
+      fruit: 'from-sky-300 via-cyan-500 to-blue-700 border-sky-200/60',
+      liquid: 'from-sky-400 via-cyan-500 to-sky-500',
+      foam: 'bg-sky-200',
+      stream: 'from-sky-400 via-cyan-500 to-blue-600',
+      hex: '#0284C7',
+      pill: 'bg-cyan-500 text-slate-950 border-cyan-700',
+    },
+  }[flavor];
 
   return (
-    <div className="relative w-full h-full bg-white rounded-3xl overflow-hidden border-2 border-slate-200 shadow-sm flex flex-col">
-      {/* SCADA Status Bar */}
-      <div className="relative z-20 px-4 py-2 bg-gradient-to-r from-slate-50 via-sky-50/50 to-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-3 flex-shrink-0">
-        <div className="flex items-center space-x-2.5">
-          <div className="flex items-center space-x-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                isProducing
-                  ? 'bg-emerald-500 animate-pulse'
-                  : isRunning
-                  ? 'bg-amber-400'
-                  : 'bg-slate-300'
-              }`}
+    <div
+      className="relative w-full h-full bg-gradient-to-b from-sky-50 via-slate-50 to-slate-100 overflow-hidden select-none flex flex-col justify-between"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Floating Canvas Feedback & Pinch Reset Pill */}
+      {canvasNotice && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-black shadow-lg pointer-events-none whitespace-nowrap">
+          {canvasNotice}
+        </div>
+      )}
+
+      {zoom > 1.05 && (
+        <button
+          onClick={() => {
+            setZoom(1);
+            setPan({ x: 0, y: 0 });
+          }}
+          className="absolute top-2 right-16 z-30 min-h-[44px] px-3 rounded-2xl bg-slate-900/85 text-white text-xs font-black flex items-center gap-1.5 shadow-lg border border-white/25"
+        >
+          <ZoomOut className="w-4 h-4" />
+          <span>{zoom.toFixed(1)}x Reset</span>
+        </button>
+      )}
+
+      {/* Transformable Pinch-to-Zoom Factory Floor (Clear of top-left HUD & right edge strip) */}
+      <div
+        className="flex-1 relative flex flex-col justify-between px-[2.5cqw] pr-[8.5cqw] pt-[12cqh] pb-[1cqh] origin-center"
+        style={{
+          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+          transition: pinchStartDistRef.current ? 'none' : 'transform 160ms ease-out',
+        }}
+      >
+        {/* Overhead Steel Pipes */}
+        <FactoryConnectedPipes flowing={isProducing} flavorColor={flavorThemes.hex} />
+
+        {/* MACHINERY STATION ROW (~34cqh) */}
+        <div className="relative z-10 grid grid-cols-12 items-end gap-[2cqw] h-[34cqh]">
+          {/* 1. RAW MATERIAL HOPPER */}
+          <div className="col-span-3 flex flex-col items-center">
+            <div className="relative w-[13cqw] h-[23cqh] rounded-2xl bg-white/95 border-2 border-slate-400 shadow-md p-1.5 flex flex-col items-center justify-end overflow-hidden">
+              <div className="absolute -top-1 w-[6cqw] h-[2.5cqh] bg-slate-300 border border-slate-400 rounded-b-lg" />
+              <div className="absolute inset-x-1 bottom-[5cqh] top-[3cqh] flex flex-wrap items-end justify-center gap-1">
+                {[...Array(Math.min(6, Math.max(2, Math.ceil(rawPercentage / 16))))].map((_, i) => (
+                  <div
+                    key={i}
+                    className={`w-[2.4cqw] h-[2.4cqw] rounded-full bg-gradient-to-br ${flavorThemes.fruit} border shadow-sm`}
+                  />
+                ))}
+              </div>
+              <span className="relative z-10 bg-slate-900 text-white px-2 py-0.5 rounded-md text-xs font-mono font-black">
+                {inventory.rawMaterials.quantity.toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          {/* 2. JUICE MIXING RESERVOIR & POURING NOZZLE */}
+          <div className="col-span-6 flex flex-col items-center">
+            <button
+              onClick={() => machines[0] && onSelectMachine(machines[0].id)}
+              className="relative w-[30cqw] h-[20cqh] rounded-2xl bg-slate-100 border-2 border-slate-400 shadow-md overflow-hidden flex flex-col justify-end p-1.5 text-left"
+              aria-label="Inspect Bottling Mixer Machine"
+            >
+              {/* Spinning Impellers */}
+              <div className="absolute inset-x-[4cqw] top-[2cqh] flex justify-around items-center z-10 opacity-80">
+                <motion.div
+                  className="w-[4cqw] h-[4cqw] rounded-full border-2 border-slate-500 flex items-center justify-center bg-slate-200"
+                  animate={isProducing ? { rotate: 360 } : {}}
+                  transition={{ repeat: Infinity, duration: turboBoost ? 0.45 : 1.0, ease: 'linear' }}
+                >
+                  <div className="w-[3cqw] h-[0.6cqh] bg-slate-600 rounded" />
+                </motion.div>
+                <motion.div
+                  className="w-[4cqw] h-[4cqw] rounded-full border-2 border-slate-500 flex items-center justify-center bg-slate-200"
+                  animate={isProducing ? { rotate: -360 } : {}}
+                  transition={{ repeat: Infinity, duration: turboBoost ? 0.45 : 1.0, ease: 'linear' }}
+                >
+                  <div className="w-[3cqw] h-[0.6cqh] bg-slate-600 rounded" />
+                </motion.div>
+              </div>
+
+              <div
+                className={`w-full rounded-xl bg-gradient-to-r ${flavorThemes.liquid} relative overflow-hidden transition-all duration-300`}
+                style={{ height: `${Math.max(35, rawPercentage * 0.72)}%` }}
+              >
+                <div
+                  className={`absolute top-0 inset-x-0 ${
+                    fizzLevel === 'nitro' ? 'h-2 bg-white/85' : `h-1 ${flavorThemes.foam} opacity-75`
+                  }`}
+                />
+              </div>
+
+              <span className="absolute bottom-1.5 right-2 z-20 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-xs font-black">
+                {fizzLevel === 'still' ? 'Still' : fizzLevel === 'nitro' ? 'Nitro ✨' : 'Fizz 🫧'}
+              </span>
+            </button>
+
+            {/* Dispenser Nozzle + Stream */}
+            <div className="flex flex-col items-center">
+              <div className="w-[3cqw] h-[2.5cqh] bg-slate-500 rounded-b-md" />
+              {isProducing ? (
+                <div className={`w-[1.2cqw] h-[5cqh] bg-gradient-to-b ${flavorThemes.stream} rounded-full animate-pulse`} />
+              ) : (
+                <div className="h-[5cqh]" />
+              )}
+            </div>
+          </div>
+
+          {/* 3. PACKAGED BEVERAGE CRATES */}
+          <div className="col-span-3 flex flex-col items-center justify-end">
+            <BeverageCrate
+              flavor={flavor}
+              capColor={capColor}
+              fizzLevel={fizzLevel}
+              labelStyle={labelStyle}
             />
-            <span className="text-[11px] font-black text-slate-800 tracking-tight">
-              {isProducing ? 'APEX BEVERAGES — BOTTLING LINE ACTIVE' : 'BOTTLING LINE STANDBY / PAUSED'}
+            <span className="mt-1 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-mono font-black shadow-sm">
+              {inventory.finishedGoods.quantity.toLocaleString()} b.
             </span>
           </div>
-
-          <div className="px-3 py-0.5 rounded-full bg-emerald-500 text-white font-mono font-black text-xs shadow-xs flex items-center space-x-1">
-            <span>Day</span>
-            <span>{currentDay}</span>
-            <span className="text-emerald-100">/ {state.objectives.maxDays || 7}</span>
-          </div>
         </div>
 
-        {/* Telemetry stats */}
-        <div className="hidden md:flex items-center space-x-3 text-xs font-bold text-slate-600 bg-white px-3 py-1 rounded-xl border border-slate-200 shadow-xs">
-          <span>Active Lines: <strong className="text-indigo-600">{production.activeMachinesCount}/{production.totalMachinesCount}</strong></span>
-          <span className="text-slate-200">|</span>
-          <span>Output: <strong className="text-emerald-600">{production.currentHourlyRate} b/h</strong></span>
-          <span className="text-slate-200">|</span>
-          <span>Cap: <strong className="text-purple-600">{production.currentDailyCapacity} b/d</strong></span>
-          <span className="text-slate-200">|</span>
-          <span>Util: <strong className="text-amber-600">{production.utilizationRate}%</strong></span>
-        </div>
-
-        {/* Active Flavor Selector */}
-        <div className="flex items-center space-x-1 bg-white p-0.5 rounded-xl border border-slate-200 shadow-xs">
-          <button
-            onClick={() => setFlavor('ruby')}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 ${
-              flavor === 'ruby' ? 'bg-rose-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <span>🍓</span>
-            <span>Ruby Berry</span>
-          </button>
-          <button
-            onClick={() => setFlavor('citrus')}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 ${
-              flavor === 'citrus' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <span>🍋</span>
-            <span>Citrus Fizz</span>
-          </button>
-          <button
-            onClick={() => setFlavor('blue')}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 ${
-              flavor === 'blue' ? 'bg-cyan-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <span>🫐</span>
-            <span>Blue Splash</span>
-          </button>
+        {/* 4. 60FPS GPU BOTTLING CONVEYOR BELT (~30cqh) */}
+        <div className="relative z-20">
+          <BottlingConveyor
+            moving={isConveyorMoving}
+            speed={effectiveBeltSpeed}
+            flavor={flavor}
+            capColor={capColor}
+            bottleMold={bottleMold}
+            fizzLevel={fizzLevel}
+            labelStyle={labelStyle}
+            nudgeSignal={nudgeSignal}
+            onBottleDropAction={showNotice}
+          />
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="relative flex-1 p-3 lg:p-4 flex flex-col justify-between overflow-y-auto space-y-3">
-        {/* ========================================================= */}
-        {/* UPPER STAGE: AUTHENTIC VIBRANT APEX BOTTLING PLANT ARENA */}
-        {/* ========================================================= */}
-        <div className="relative w-full min-h-[380px] lg:min-h-[410px] bg-gradient-to-b from-slate-100 via-sky-50/30 to-slate-50 rounded-3xl border-2 border-slate-300 p-4 shadow-inner flex flex-col justify-between flex-shrink-0 overflow-hidden select-none">
-          {/* Overhead stainless steel fluid pipes */}
-          <FactoryConnectedPipes flowing={isProducing} />
+      {/* 5. BOTTOM ONE-THUMB COUNTER CONTROLS + FLOOR PEDAL (All buttons >= 44x44px, >=12px text) */}
+      <div className="relative z-20 mx-[2cqw] mr-[8cqw] mb-[1.5cqh] bg-gradient-to-b from-sky-200 to-cyan-300 border-2 border-sky-400 rounded-2xl px-2 py-1.5 shadow-lg flex items-center justify-between gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <button
+            onClick={cycleMold}
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white/95 border border-sky-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0"
+            aria-label="Cycle Bottle Mold"
+          >
+            <span>🍶</span>
+            <span className="capitalize">{bottleMold}</span>
+          </button>
 
-          {/* Machinery Stations Row */}
-          <div className="grid grid-cols-12 gap-3 items-start relative z-10 pt-1">
-            {/* 1. RAW MATERIAL HOPPER / FRUIT SILO */}
-            <div className="col-span-4 md:col-span-3 flex flex-col items-center">
-              <span className="text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1 flex items-center space-x-1">
-                <span>🛢 Fruit & Syrup Hopper</span>
-              </span>
+          <button
+            onClick={cycleFlavor}
+            className={`min-w-[44px] min-h-[44px] px-2.5 rounded-xl border font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0 ${flavorThemes.pill}`}
+            aria-label="Cycle Syrup Flavor"
+          >
+            <span>{flavor === 'ruby' ? '🍓' : flavor === 'citrus' ? '🍋' : '🫐'}</span>
+            <span className="capitalize">{flavor}</span>
+          </button>
 
-              <div className="relative w-30 h-38 rounded-2xl bg-gradient-to-b from-white/95 to-slate-100 border-2 border-slate-400 shadow-md p-1.5 flex flex-col items-center justify-end overflow-hidden">
-                <div className="absolute -top-1 w-14 h-4 bg-slate-300 border border-slate-400 rounded-b-lg" />
+          <button
+            onClick={cycleFizz}
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-amber-50 border border-amber-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0"
+            aria-label="Cycle Fizz Level"
+          >
+            <span>{fizzLevel === 'still' ? '🧃' : fizzLevel === 'nitro' ? '✨' : '🫧'}</span>
+            <span className="capitalize">{fizzLevel}</span>
+          </button>
 
-                {/* Floating Bouncing Fruit Spheres */}
-                <div className="absolute inset-x-1 bottom-2 top-4 flex flex-wrap items-end justify-center gap-1.5 p-0.5">
-                  {[...Array(Math.min(9, Math.max(3, Math.ceil(rawPercentage / 11))))].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className="w-6 h-6 rounded-full bg-gradient-to-br from-rose-400 via-rose-500 to-rose-700 shadow-sm border border-rose-300/60 flex items-center justify-center"
-                      animate={isProducing ? { y: [0, -4, 0] } : {}}
-                      transition={{ repeat: Infinity, duration: 1.2 + i * 0.15, ease: 'easeInOut' }}
-                    >
-                      <div className="w-1.5 h-1.5 rounded-full bg-white/70 -translate-x-0.5 -translate-y-0.5" />
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="relative z-10 bg-white/95 px-2 py-0.5 rounded-md border border-slate-300 text-[9.5px] font-mono font-black text-slate-800 shadow-2xs">
-                  {inventory.rawMaterials.quantity.toLocaleString()} un.
-                </div>
-              </div>
-
-              {onQuickReorder && (
-                <button
-                  onClick={onQuickReorder}
-                  className="mt-1.5 px-3 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold transition-all flex items-center space-x-1 shadow-xs"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Reorder +2k</span>
-                </button>
-              )}
-            </div>
-
-            <div className="hidden md:block col-span-1" />
-
-            {/* 2. JUICE MIXING RESERVOIR WITH ROTATING AGITATORS & DISPENSER NOZZLE */}
-            <div className="col-span-8 md:col-span-4 flex flex-col items-center">
-              <span className="text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1 flex items-center space-x-1">
-                <span>🧪 Juice Reservoir & Mixing Station</span>
-              </span>
-
-              {/* Mixing Tank with Dual Rotating Impellers */}
-              <div className="relative w-64 h-24 rounded-2xl bg-slate-100 border-2 border-slate-400 shadow-md overflow-hidden flex flex-col justify-end p-1.5">
-                <div className="absolute top-1 left-2 right-2 h-1.5 rounded-full bg-slate-300" />
-
-                {/* Rotating Agitator Impeller Agitators */}
-                <div className="absolute inset-x-6 top-2.5 flex justify-around items-center z-10 opacity-75">
-                  <motion.div
-                    className="w-8 h-8 rounded-full border-2 border-slate-400 flex items-center justify-center bg-slate-200/60 shadow-xs"
-                    animate={isProducing ? { rotate: 360 } : {}}
-                    transition={{ repeat: Infinity, duration: 1.0, ease: 'linear' }}
-                  >
-                    <div className="w-6 h-1.5 bg-slate-500 rounded" />
-                    <div className="w-1.5 h-6 bg-slate-500 rounded absolute" />
-                  </motion.div>
-
-                  <motion.div
-                    className="w-8 h-8 rounded-full border-2 border-slate-400 flex items-center justify-center bg-slate-200/60 shadow-xs"
-                    animate={isProducing ? { rotate: -360 } : {}}
-                    transition={{ repeat: Infinity, duration: 1.0, ease: 'linear' }}
-                  >
-                    <div className="w-6 h-1.5 bg-slate-500 rounded" />
-                    <div className="w-1.5 h-6 bg-slate-500 rounded absolute" />
-                  </motion.div>
-                </div>
-
-                {/* Liquid Fill Level in Reservoir */}
-                <div
-                  className="w-full rounded-xl bg-gradient-to-r from-rose-500 via-rose-600 to-rose-500 shadow-inner relative overflow-hidden transition-all duration-500"
-                  style={{ height: `${Math.max(30, rawPercentage * 0.75)}%` }}
-                >
-                  {isProducing && (
-                    <motion.div
-                      className="absolute inset-0 flex justify-around items-center"
-                      animate={{ x: [-8, 8, -8] }}
-                      transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-                    >
-                      <div className="w-2.5 h-2.5 rounded-full bg-white/40" />
-                      <div className="w-3.5 h-3.5 rounded-full bg-white/30" />
-                      <div className="w-2 h-2 rounded-full bg-white/50" />
-                    </motion.div>
-                  )}
-                  <div className="absolute top-0 inset-x-0 h-1 bg-rose-300 opacity-60" />
-                </div>
-
-                <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-4 bg-slate-500 rounded-b-md border border-slate-600" />
-              </div>
-
-              {/* Stainless Steel Conical Pouring Nozzle directly streaming into bottles below */}
-              <div className="relative flex flex-col items-center">
-                <div className="w-4 h-4 bg-slate-400 border-x border-slate-500" />
-                <div className="w-7 h-3 bg-slate-600 rounded-b-md" />
-
-                {/* Steady Pouring Juice Stream */}
-                {isProducing ? (
-                  <motion.div
-                    className="w-2.5 h-8 bg-gradient-to-b from-rose-500 via-rose-600 to-rose-700 rounded-full shadow-md shadow-rose-400/70"
-                    animate={{ scaleY: [0.85, 1.08, 0.9], opacity: [0.92, 1, 0.88] }}
-                    transition={{ repeat: Infinity, duration: 0.2 }}
-                  />
-                ) : (
-                  <div className="w-2.5 h-8" />
-                )}
-              </div>
-            </div>
-
-            <div className="hidden md:block col-span-1" />
-
-            {/* 3. PACKAGED BEVERAGE CRATE AREA */}
-            <div className="hidden md:flex col-span-3 flex-col items-center">
-              <span className="text-[10px] font-black text-slate-700 uppercase tracking-wider mb-1 flex items-center space-x-1">
-                <span>📦 Packaged Beverage Crates</span>
-              </span>
-
-              {/* Stacked Crates with Bottles strictly inside */}
-              <div className="flex flex-col items-center space-y-[-14px]">
-                <BeverageCrate bottleCount={6} label="APEX" />
-                <div className="flex space-x-2">
-                  <div className="transform scale-95">
-                    <BeverageCrate bottleCount={6} label="APEX" />
-                  </div>
-                  <div className="transform scale-95">
-                    <BeverageCrate bottleCount={5} label="APEX" />
-                  </div>
-                </div>
-              </div>
-
-              <span className="mt-1 text-[10px] font-black text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200 shadow-2xs">
-                {inventory.finishedGoods.quantity.toLocaleString()} bottles ready
-              </span>
-            </div>
-          </div>
-
-          {/* 4. FAST & SMOOTH INDUSTRIAL CONVEYOR BELT (WITH STAR PLATFORM & RECYCLE CAN) */}
-          <div className="relative z-20 mt-1">
-            <BottlingConveyor
-              moving={isConveyorMoving}
-              speed={speed}
-              flavor={flavor}
-              capColor={capColor}
-              bottleMold={bottleMold}
+          <button
+            onClick={cycleCap}
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-white/95 border border-sky-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1.5 active:scale-95 flex-shrink-0"
+            aria-label="Cycle Crown Cap Color"
+          >
+            <span
+              className={`w-3.5 h-3.5 rounded-full border ${
+                capColor === 'red' ? 'bg-rose-600 border-rose-900' : capColor === 'gold' ? 'bg-amber-400 border-amber-700' : 'bg-blue-600 border-blue-900'
+              }`}
             />
-          </div>
+            <span>Cap</span>
+          </button>
 
-          {/* 5. MODULAR CONTROL DRAWER & FLOOR FOOT PEDAL */}
-          <div className="relative z-20 w-full flex items-end justify-between gap-3 pt-2">
-            <div className="flex-1">
-              <BeverageModularControls
-                bottleMold={bottleMold}
-                onSelectMold={setBottleMold}
-                flavor={flavor}
-                onSelectFlavor={setFlavor}
-                capColor={capColor}
-                onSelectCap={setCapColor}
-                onTurboBoost={() => handlePedalJog(true)}
-                onQuickReorder={onQuickReorder}
-              />
-            </div>
+          <button
+            onClick={cycleLabel}
+            className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-amber-50 border border-amber-400 text-slate-900 font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0"
+            aria-label="Cycle Brand Label"
+          >
+            <span>{labelStyle === 'classic' ? '🏷️' : labelStyle === 'gold' ? '🥇' : labelStyle === 'fruit' ? '🍓' : '🍀'}</span>
+            <span className="capitalize">{labelStyle}</span>
+          </button>
 
-            {/* Floor Foot Pedal (Green Left & Right Arrow Buttons) */}
-            <div className="flex-shrink-0">
-              <FloorPedal
-                onStepLeft={() => handlePedalJog(false)}
-                onStepRight={() => handlePedalJog(true)}
-                isRunning={isConveyorMoving}
-              />
-            </div>
-          </div>
+          <button
+            onClick={handleToggleTurbo}
+            className={`min-w-[44px] min-h-[44px] px-2.5 rounded-xl border font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0 ${
+              turboBoost
+                ? 'bg-orange-500 border-orange-700 text-white shadow'
+                : 'bg-emerald-600 border-emerald-800 text-white'
+            }`}
+            aria-label="Toggle Turbo 5x Speed"
+          >
+            <span>⚡</span>
+            <span>{turboBoost ? '5x' : 'Boost'}</span>
+          </button>
+
+          {onQuickReorder && (
+            <button
+              onClick={handleReorder}
+              className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-indigo-600 border border-indigo-800 text-white font-black text-xs flex items-center justify-center gap-1 active:scale-95 flex-shrink-0"
+              aria-label="Reorder 2000 Raw Ingredients"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>2k</span>
+            </button>
+          )}
         </div>
 
-        {/* --- LOWER SECTION: 3 Compact HUD Dashboard Panels --- */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 flex-shrink-0">
-          {/* PANEL 1: Raw Material Handling */}
-          <div className="md:col-span-4 bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <h3 className="font-black text-slate-800 text-xs flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-500" />
-                <span>Raw Material Handling</span>
-              </h3>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
-                SCADA IN
-              </span>
-            </div>
-
-            <div className="space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Order batch size (Q):</span>
-                <span className="font-black font-mono text-slate-800">2,000 un.</span>
-              </div>
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Reorder point (R):</span>
-                <span className="font-black font-mono text-amber-700">{inventory.rawMaterials.reorderThreshold} un.</span>
-              </div>
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Raw syrup stock:</span>
-                <span className="font-black font-mono text-indigo-700">{inventory.rawMaterials.quantity.toLocaleString()} un.</span>
-              </div>
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Daily overhead & cost:</span>
-                <span className="font-bold font-mono text-slate-700">$200/day · $1.50/b</span>
-              </div>
-            </div>
-          </div>
-
-          {/* PANEL 2: Production Stations Table */}
-          <div className="md:col-span-5 bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <h3 className="font-black text-slate-800 text-xs flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>Production Stations</span>
-              </h3>
-              <div className="text-[10px] font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                Output: <strong className="text-emerald-700">{production.currentDailyCapacity} b/d</strong>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-[11px] text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 text-[9px] font-black text-slate-500 uppercase">
-                    <th className="py-1 px-1.5">Station</th>
-                    <th className="py-1 px-1.5 text-center">Mixing</th>
-                    <th className="py-1 px-1.5 text-center">Bottling</th>
-                    <th className="py-1 px-1.5 text-center">Packaging</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-mono">
-                  <tr>
-                    <td className="py-1 px-1.5 font-bold text-slate-600 font-sans">Daily prod.</td>
-                    <td className="py-1 px-1.5 text-center font-black text-slate-800">{production.currentDailyCapacity}</td>
-                    <td className="py-1 px-1.5 text-center font-black text-indigo-700">{production.currentDailyCapacity}</td>
-                    <td className="py-1 px-1.5 text-center font-black text-slate-800">{production.currentDailyCapacity}</td>
-                  </tr>
-                  <tr>
-                    <td className="py-1 px-1.5 font-bold text-slate-600 font-sans">Machines on</td>
-                    <td className="py-1 px-1.5 text-center font-bold text-emerald-700">{production.activeMachinesCount}/{production.totalMachinesCount}</td>
-                    <td className="py-1 px-1.5 text-center font-bold text-emerald-700">{production.activeMachinesCount}/{production.totalMachinesCount}</td>
-                    <td className="py-1 px-1.5 text-center font-bold text-emerald-700">1/1</td>
-                  </tr>
-                  <tr>
-                    <td className="py-1 px-1.5 font-bold text-slate-600 font-sans">Utilization</td>
-                    <td className="py-1 px-1.5 text-center font-black text-amber-600">{production.utilizationRate}%</td>
-                    <td className="py-1 px-1.5 text-center font-black text-indigo-600">{production.utilizationRate}%</td>
-                    <td className="py-1 px-1.5 text-center font-black text-purple-600">{Math.min(100, production.utilizationRate)}%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Machine Line Switches */}
-            <div className="flex gap-1.5 pt-0.5 overflow-x-auto">
-              {machines.map((m, idx) => {
-                const isSelected = selectedMachineId === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => onSelectMachine(m.id)}
-                    className={`flex-1 min-w-[60px] py-1 px-1.5 rounded-lg border transition-all text-center ${
-                      isSelected
-                        ? 'border-indigo-500 bg-indigo-50/70 shadow-xs'
-                        : 'border-slate-100 bg-slate-50 hover:border-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-center justify-center space-x-1">
-                      <span className={`w-1.5 h-1.5 rounded-full ${m.operating ? 'bg-emerald-500' : 'bg-slate-300'}`} />
-                      <span className="text-[9px] font-black text-slate-800">Line {idx + 1}</span>
-                    </div>
-                    <div className="text-[8px] font-mono text-slate-500">{m.productionCapacity}/d</div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* PANEL 3: Demand & Performance */}
-          <div className="md:col-span-3 bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-              <h3 className="font-black text-slate-800 text-xs flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>Demand & Performance</span>
-              </h3>
-            </div>
-
-            <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-xl p-2.5 shadow-xs text-center">
-              <div className="text-[9px] font-mono font-bold text-indigo-300 uppercase tracking-wider">
-                Treasury Reserves
-              </div>
-              <div className="text-xl font-black font-mono tracking-tight text-emerald-400 mt-0.5">
-                ${Math.round(state.business.cash).toLocaleString()}
-              </div>
-              <div className="text-[9px] font-mono text-slate-400">
-                Profit: <span className={state.business.profit >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
-                  ${Math.round(state.business.profit).toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Finished bottles:</span>
-                <span className="font-black font-mono text-emerald-700">{inventory.finishedGoods.quantity.toLocaleString()} b.</span>
-              </div>
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Orders fulfilled:</span>
-                <span className="font-black font-mono text-indigo-700">{fulfilledOrders.length} / {orders.length}</span>
-              </div>
-              <div className="flex items-center justify-between px-2 py-1 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="font-semibold text-slate-600">Price per bottle:</span>
-                <span className="font-black font-mono text-slate-800">$20.00</span>
-              </div>
-            </div>
-          </div>
+        {/* Floor Foot Pedal (Left / Right >=44x44px) */}
+        <div className="flex items-center gap-1.5 flex-shrink-0 pl-1 border-l-2 border-sky-400/70">
+          <button
+            onClick={() => handlePedalJog(false)}
+            aria-label="Jog Conveyor Left"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-gradient-to-b from-lime-400 to-emerald-600 border-2 border-emerald-800 text-white font-black text-sm shadow active:scale-90 flex items-center justify-center"
+          >
+            ⬅
+          </button>
+          <button
+            onClick={() => handlePedalJog(true)}
+            aria-label="Jog Conveyor Right"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-gradient-to-b from-lime-400 to-emerald-600 border-2 border-emerald-800 text-white font-black text-sm shadow active:scale-90 flex items-center justify-center"
+          >
+            ➡
+          </button>
         </div>
       </div>
     </div>

@@ -45,7 +45,7 @@ export const BusinessIntelligencePanel: React.FC<BusinessIntelligencePanelProps>
   const daysRemaining = Math.max(0, (objectives.maxDays || 7) - currentDay);
 
   return (
-    <div className="w-full bg-white border-t lg:border-t-0 lg:border-l-2 border-slate-100 flex flex-col h-full overflow-y-auto p-4 space-y-4 select-none">
+    <div className="w-full bg-white flex flex-col flex-1 h-full overflow-y-auto p-3.5 sm:p-4 space-y-4 select-none">
       {/* Header */}
       <div className="flex items-center justify-between border-b-2 border-slate-100 pb-2.5">
         <div className="flex items-center space-x-2">
