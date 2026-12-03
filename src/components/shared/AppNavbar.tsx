@@ -3,103 +3,118 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  Zap, LayoutDashboard, Trophy, History, User, Bell,
-  Flame, ChevronDown, Sparkles, BookOpen, Menu, X
-} from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 export const AppNavbar: React.FC = () => {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/scenarios', label: 'Problems', icon: BookOpen },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-    { href: '/history', label: 'My Progress', icon: History },
+    { href: '/', label: 'Overview' },
+    { href: '/dashboard', label: 'Capabilities' },
+    { href: '/scenarios', label: 'Case Dossiers' },
+    { href: '/leaderboard', label: 'Benchmarks' },
+    { href: '/history', label: 'Heritage' },
+    { href: '/profile', label: 'Leadership' },
   ];
 
   return (
-    <nav className="top-nav sticky top-0 z-50 w-full px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
-        {/* Brand */}
-        <Link href="/dashboard" className="flex items-center space-x-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-indigo to-brand-purple flex items-center justify-center shadow-game-md group-hover:shadow-game-indigo transition-all">
-            <Zap className="w-5 h-5 text-white fill-white" />
+    <header className="sticky top-0 z-50 w-full bg-atelier-cream/95 backdrop-blur-md border-b border-atelier-stone">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        {/* Monogram Crest & Editorial Wordmark */}
+        <Link href="/" className="flex items-center space-x-3 group">
+          <div className="w-10 h-10 rounded-xl bg-atelier-forest border border-atelier-gold/50 flex items-center justify-center shadow-sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="#B8893A" strokeWidth="1.2" />
+              <path d="M6.5 17V7L12 13L17.5 7V17" stroke="#FBF8F3" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
-          <div>
-            <span className="text-base font-black text-text-game tracking-tight">BizSim</span>
-            <span className="text-[10px] font-bold text-brand-indigo ml-1 bg-brand-indigo/10 px-1.5 py-0.5 rounded-full">PRO</span>
+          <div className="flex flex-col">
+            <div className="flex items-baseline space-x-2">
+              <span className="font-serif text-2xl font-semibold tracking-tight text-atelier-forest leading-none">
+                Merfy
+              </span>
+              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-atelier-gold font-medium">
+                Advisory
+              </span>
+            </div>
+            <span className="text-[10px] tracking-[0.18em] uppercase text-atelier-muted hidden sm:block mt-0.5">
+              Enterprise Architecture & Strategy
+            </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center space-x-1">
-          {navLinks.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(href + '/');
+        {/* Desktop Navigation */}
+        <nav aria-label="Primary brochure navigation" className="hidden lg:flex items-center space-x-1">
+          {navLinks.map(({ href, label }) => {
+            const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                className={`px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors border-b-2 ${
                   active
-                    ? 'bg-brand-indigo/10 text-brand-indigo'
-                    : 'text-text-game-2 hover:text-text-game hover:bg-game-bg'
+                    ? 'border-atelier-gold text-atelier-forest'
+                    : 'border-transparent text-atelier-muted hover:text-atelier-forest'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
+                {label}
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Right side */}
+        {/* Right CTA & Mobile Menu Toggle */}
         <div className="flex items-center space-x-3">
-          {/* Daily Streak */}
-          <div className="hidden sm:flex items-center space-x-1.5 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-xl">
-            <Flame className="w-3.5 h-3.5 text-orange-500" />
-            <span className="text-xs font-black text-orange-600">7 day streak</span>
-          </div>
-
-          {/* XP Badge */}
-          <div className="hidden sm:flex items-center space-x-1.5 bg-brand-indigo/10 border border-brand-indigo/20 px-3 py-1.5 rounded-xl">
-            <Sparkles className="w-3.5 h-3.5 text-brand-indigo" />
-            <span className="text-xs font-black text-brand-indigo">1,240 XP</span>
-          </div>
-
-          {/* Notification bell */}
-          <button className="relative w-9 h-9 rounded-xl bg-game-bg border border-game-border flex items-center justify-center hover:border-brand-indigo/40 transition-all">
-            <Bell className="w-4 h-4 text-text-game-2" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-brand-pink rounded-full" />
-          </button>
-
-          {/* Profile */}
-          <Link href="/profile" className="flex items-center space-x-2 pl-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-pink to-brand-purple flex items-center justify-center text-white font-black text-sm shadow-game">
-              S
-            </div>
+          <Link
+            href="/#inquiries"
+            className="hidden sm:inline-flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-atelier-forest hover:bg-atelier-moss text-atelier-cream text-xs font-semibold tracking-wider uppercase transition-colors shadow-sm"
+          >
+            <span>Request Dossier</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-atelier-gold" />
           </Link>
 
-          {/* Mobile Menu */}
-          <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden w-9 h-9 rounded-xl bg-game-bg border border-game-border flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(v => !v)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            className="lg:hidden w-10 h-10 rounded-xl border border-atelier-stone bg-white flex items-center justify-center text-atelier-forest"
+          >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Dropdown */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-game-border bg-white py-3 px-4 space-y-1">
-          {navLinks.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} onClick={() => setMobileOpen(false)}
-              className="flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-bold text-text-game-2 hover:bg-game-bg hover:text-brand-indigo transition-all">
-              <Icon className="w-4 h-4" />
-              <span>{label}</span>
-            </Link>
-          ))}
+        <div className="lg:hidden border-t border-atelier-stone bg-atelier-cream px-5 py-4 space-y-1">
+          {navLinks.map(({ href, label }) => {
+            const active = href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobileOpen(false)}
+                className={`block px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-atelier-forest text-atelier-cream'
+                    : 'text-atelier-ink hover:bg-atelier-parchment'
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
+          <Link
+            href="/#inquiries"
+            onClick={() => setMobileOpen(false)}
+            className="mt-2 flex items-center justify-center space-x-1.5 w-full px-4 py-3 rounded-xl bg-atelier-gold text-white text-xs font-bold uppercase tracking-wider"
+          >
+            <span>Request Corporate Dossier</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
       )}
-    </nav>
+    </header>
   );
 };

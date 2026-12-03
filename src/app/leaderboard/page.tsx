@@ -1,121 +1,102 @@
-'use client';
-
 import React from 'react';
-import { AppNavbar } from '@/components/shared/AppNavbar';
-import { Trophy, Medal, Award, Flame, Users, ArrowUpRight, Sparkles, Crown } from 'lucide-react';
 import Link from 'next/link';
+import { AppNavbar } from '@/components/shared/AppNavbar';
+import { BrochureFooter } from '@/components/shared/BrochureFooter';
+import { ArrowUpRight, Award, ShieldCheck } from 'lucide-react';
 
-export default function LeaderboardPage() {
-  const topPerformers = [
-    { rank: 1, name: 'Arjun Mehta', school: 'IIM Ahmedabad', scenario: 'Apex Beverages', score: 98, profit: '$34,200', grade: 'A+' },
-    { rank: 2, name: 'Sophia Chen', school: 'INSEAD Singapore', scenario: 'Apex Beverages', score: 95, profit: '$31,500', grade: 'A+' },
-    { rank: 3, name: 'Rohan Sharma', school: 'FMS Delhi', scenario: 'Apex Beverages', score: 92, profit: '$28,900', grade: 'A' },
-    { rank: 4, name: 'Elena Rostova', school: 'London Business School', scenario: 'Apex Beverages', score: 89, profit: '$26,100', grade: 'A' },
-    { rank: 5, name: 'Devika Patel', school: 'XLRI Jamshedpur', scenario: 'Apex Beverages', score: 87, profit: '$24,500', grade: 'A' },
+export default function BenchmarksPage() {
+  const clientBenchmarks = [
+    { rank: '01', client: 'Apex Beverages Group', sector: 'Manufacturing', outcome: '+$34,200 Net Surplus', margin: '31.4%', grade: 'Tier I' },
+    { rank: '02', client: 'OmniMart Retail Holdings', sector: 'Omnichannel Retail', outcome: '+$31,500 Margin Lift', margin: '28.9%', grade: 'Tier I' },
+    { rank: '03', client: 'FinCorp Capital Partners', sector: 'Corporate Treasury', outcome: '2.45x DSCR Coverage', margin: '26.2%', grade: 'Tier I' },
+    { rank: '04', client: 'Vulcan Steelworks Ltd.', sector: 'Heavy Operations', outcome: '+18.4% Furnace Yield', margin: '22.8%', grade: 'Tier II' },
+    { rank: '05', client: 'CloudScale Systems', sector: 'Enterprise SaaS', outcome: '118% Net Retention', margin: '24.5%', grade: 'Tier I' },
   ];
 
-  const rankColors = ['text-amber-600', 'text-slate-500', 'text-orange-600'];
-  const rankBg = ['bg-amber-50 border-amber-200', 'bg-slate-50 border-slate-200', 'bg-orange-50 border-orange-200'];
-
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/20">
+    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
       <AppNavbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-amber-50 border-2 border-amber-200 text-amber-700 text-xs font-bold">
-            <Trophy className="w-4 h-4" />
-            <span>GLOBAL B-SCHOOL COHORT RANKINGS</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-800">Executive Leaderboard</h1>
-          <p className="text-sm text-slate-500 max-w-xl mx-auto">
-            Benchmark your performance against top business school cohorts worldwide.
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+        <div className="border-b border-atelier-stone pb-8 space-y-3 max-w-3xl">
+          <span className="font-mono text-xs uppercase tracking-[0.2em] text-atelier-gold font-semibold">
+            Verified Outcomes
+          </span>
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-atelier-forest">
+            Client Impact &amp; Benchmarks
+          </h1>
+          <p className="text-sm sm:text-base text-atelier-muted leading-relaxed">
+            Selected performance benchmarks recorded across recent Merfy enterprise architecture and treasury advisory mandates.
           </p>
         </div>
 
-        {/* Top 3 Podium */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-          {topPerformers.slice(0, 3).map((p, i) => (
+        {/* Highlight Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {clientBenchmarks.slice(0, 3).map(item => (
             <div
-              key={p.rank}
-              className={`rounded-3xl border-2 p-4 text-center space-y-1.5 sm:space-y-2 ${i === 0 ? 'bg-gradient-to-br from-amber-50 to-yellow-50 border-amber-200 shadow-lg' : rankBg[i]}`}
+              key={item.rank}
+              className="bg-atelier-forest text-atelier-cream rounded-3xl p-7 border border-atelier-gold/40 shadow-editorial space-y-4"
             >
-              <div className={`text-2xl font-black ${rankColors[i]}`}>
-                {i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}
+              <div className="flex items-center justify-between font-mono text-xs text-atelier-gold">
+                <span>BENCHMARK {item.rank}</span>
+                <span>{item.grade}</span>
               </div>
               <div>
-                <div className="font-black text-slate-800 text-sm">{p.name}</div>
-                <div className="text-[11px] text-slate-500">{p.school}</div>
+                <h2 className="font-serif text-2xl font-semibold">{item.client}</h2>
+                <div className="text-xs text-atelier-cream/70 mt-1">{item.sector}</div>
               </div>
-              <div className="flex sm:flex-col items-center justify-center gap-3 sm:gap-1 pt-1 sm:pt-0">
-                <div className={`text-xl font-black ${rankColors[i]}`}>{p.score}</div>
-                <div className="text-xs text-emerald-700 font-bold">{p.profit}</div>
-                <div className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-black ${i === 0 ? 'bg-amber-200 text-amber-800' : 'bg-slate-200 text-slate-700'}`}>
-                  {p.grade}
-                </div>
+              <div className="pt-4 border-t border-white/15 flex items-baseline justify-between">
+                <span className="font-mono text-sm font-bold text-atelier-gold">{item.outcome}</span>
+                <span className="font-mono text-xs text-atelier-cream/80">{item.margin} Margin</span>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Full Table */}
-        <div className="bg-white rounded-3xl border-2 border-slate-100 shadow-sm overflow-hidden">
-          <div className="px-4 sm:px-6 py-4 border-b-2 border-slate-100 flex items-center justify-between">
-            <h2 className="font-black text-slate-800">All Rankings</h2>
-            <div className="flex items-center space-x-2 text-xs text-slate-400">
-              <Users className="w-4 h-4" />
-              <span>247 students</span>
+        {/* Benchmark Ledger */}
+        <div className="bg-white border border-atelier-stone rounded-3xl shadow-editorial overflow-hidden">
+          <div className="px-6 py-4 border-b border-atelier-stone bg-atelier-parchment/60 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Award className="w-4 h-4 text-atelier-gold" />
+              <h2 className="font-serif text-xl font-semibold text-atelier-forest">Mandate Performance Ledger</h2>
             </div>
+            <span className="font-mono text-xs text-atelier-muted">FY 2025–2026 Cohort</span>
           </div>
 
-          <div className="divide-y divide-slate-100">
-            {topPerformers.map((p) => (
-              <div key={p.rank} className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-indigo-50/40 transition-colors">
-                <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
-                  <div className={`w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center flex-shrink-0 ${
-                    p.rank === 1 ? 'bg-amber-100 text-amber-700'
-                    : p.rank === 2 ? 'bg-slate-100 text-slate-600'
-                    : p.rank === 3 ? 'bg-orange-100 text-orange-700'
-                    : 'bg-slate-50 text-slate-500'
-                  }`}>
-                    {p.rank}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-bold text-slate-800 text-sm truncate">{p.name}</div>
-                    <div className="text-xs text-slate-400 truncate">{p.school}</div>
+          <div className="divide-y divide-atelier-stone/70">
+            {clientBenchmarks.map(item => (
+              <div key={item.rank} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center space-x-4">
+                  <span className="font-mono text-xs font-bold text-atelier-gold w-6">{item.rank}</span>
+                  <div>
+                    <div className="font-serif text-lg font-semibold text-atelier-forest">{item.client}</div>
+                    <div className="text-xs text-atelier-muted">{item.sector}</div>
                   </div>
                 </div>
-
-                <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
-                  <span className="hidden sm:block text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
-                    {p.scenario}
+                <div className="flex items-center space-x-6 pl-10 sm:pl-0 font-mono text-xs">
+                  <span className="font-bold text-atelier-forest">{item.outcome}</span>
+                  <span className="px-2.5 py-1 rounded-full bg-atelier-parchment border border-atelier-stone text-atelier-sage font-semibold">
+                    {item.margin}
                   </span>
-                  <span className="text-xs sm:text-sm font-bold text-emerald-700">{p.profit}</span>
-                  <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs font-black ${
-                    p.grade === 'A+' ? 'bg-emerald-100 text-emerald-700'
-                    : p.grade === 'A' ? 'bg-blue-100 text-blue-700'
-                    : 'bg-amber-100 text-amber-700'
-                  }`}>
-                    {p.grade}
-                  </span>
-                  <span className="font-black text-indigo-700 w-7 sm:w-8 text-right text-sm">{p.score}</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-center">
+        <div className="flex justify-center">
           <Link
-            href="/dashboard"
-            className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-black text-sm shadow-md hover:shadow-lg transition-shadow"
+            href="/scenarios"
+            className="inline-flex items-center space-x-2 px-6 py-3.5 rounded-xl bg-atelier-forest hover:bg-atelier-moss text-atelier-cream text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>Improve Your Ranking</span>
+            <ShieldCheck className="w-4 h-4 text-atelier-gold" />
+            <span>Explore Full Case Dossiers</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
       </main>
+
+      <BrochureFooter />
     </div>
   );
 }

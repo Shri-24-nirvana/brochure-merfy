@@ -1,212 +1,186 @@
-'use client';
-
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
 import Link from 'next/link';
 import { AppNavbar } from '@/components/shared/AppNavbar';
+import { BrochureFooter } from '@/components/shared/BrochureFooter';
 import { getScenarioById } from '@/scenarios/registry';
 import {
-  Clock, Target, Users, BookOpen, Zap, ArrowRight, Play, ChevronLeft,
-  Trophy, AlertTriangle, CheckCircle2, Lightbulb, TrendingUp,
+  ChevronLeft,
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  DollarSign,
+  Gauge,
+  Layers,
+  Target,
+  ShieldCheck,
 } from 'lucide-react';
-
-const DIFFICULTY_CONFIG: Record<string, { color: string; bg: string; border: string; label: string }> = {
-  Easy: { color: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', label: 'EASY' },
-  Medium: { color: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200', label: 'MEDIUM' },
-  Hard: { color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200', label: 'HARD' },
-  Advanced: { color: 'text-purple-700', bg: 'bg-purple-50', border: 'border-purple-200', label: 'ADVANCED' },
-};
 
 interface ScenarioBriefingClientProps {
   scenarioId: string;
 }
 
 export default function ScenarioBriefingClient({ scenarioId }: ScenarioBriefingClientProps) {
-  const router = useRouter();
   const scenario = getScenarioById(scenarioId);
 
   if (!scenario || !scenario.config) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50 flex flex-col items-center justify-center text-slate-500">
-        <AlertTriangle className="w-10 h-10 text-red-500 mb-3" />
-        <p className="text-sm font-bold text-slate-700">Scenario not found: {scenarioId}</p>
-        <Link href="/dashboard" className="mt-4 text-indigo-600 hover:underline text-xs font-bold">← Back to Dashboard</Link>
+      <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
+        <AppNavbar />
+        <main className="flex-1 flex flex-col items-center justify-center px-6 text-center space-y-4">
+          <h1 className="font-serif text-3xl font-semibold text-atelier-forest">Dossier Not Found</h1>
+          <p className="text-sm text-atelier-muted">Requested dossier ID: {scenarioId}</p>
+          <Link href="/scenarios" className="text-xs font-semibold uppercase tracking-wider text-atelier-gold hover:underline">
+            ← Return to Case Dossiers
+          </Link>
+        </main>
+        <BrochureFooter />
       </div>
     );
   }
 
   const cfg = scenario.config;
-  const diff = DIFFICULTY_CONFIG[scenario.difficulty] || DIFFICULTY_CONFIG.Medium;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/20">
+    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
       <AppNavbar />
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
 
-        {/* Back */}
-        <Link href="/dashboard" className="inline-flex items-center space-x-1.5 text-slate-400 hover:text-indigo-600 text-xs font-bold transition-colors">
-          <ChevronLeft className="w-3.5 h-3.5" />
-          <span>Back to Scenarios</span>
-        </Link>
-
-        {/* Hero Header */}
-        <div
-          className="relative bg-white border-2 border-slate-100 rounded-3xl p-6 sm:p-8 overflow-hidden shadow-sm"
-          style={{ borderColor: `${scenario.imageAccent}40` }}
-        >
-          <div
-            className="absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-30"
-            style={{ background: scenario.imageAccent }}
-          />
-
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 relative z-10">
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2 flex-wrap gap-2">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold border-2 ${diff.bg} ${diff.color} ${diff.border}`}>
-                  {diff.label}
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                  {scenario.domain}
-                </span>
-                {scenario.status === 'PLAYABLE' && (
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ✓ Playable
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl font-black text-slate-800">{scenario.name}</h1>
-              <p className="text-sm font-semibold" style={{ color: scenario.imageAccent }}>Role: {scenario.role}</p>
-              <p className="text-sm text-slate-500 leading-relaxed max-w-lg">{scenario.description}</p>
-
-              <div className="flex items-center space-x-4 text-xs text-slate-400">
-                <span className="flex items-center space-x-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{scenario.duration}</span>
-                </span>
-                <span className="flex items-center space-x-1">
-                  <Target className="w-3.5 h-3.5" />
-                  <span>{scenario.keyMetric}</span>
-                </span>
-              </div>
-            </div>
-
-            <div className="flex-shrink-0 w-full sm:w-auto">
-              {scenario.status === 'PLAYABLE' ? (
-                <Link
-                  href={`/simulation/${scenarioId}`}
-                  className="flex items-center justify-center space-x-2 px-6 py-3 rounded-2xl text-white font-black text-sm shadow-lg hover:shadow-xl transition-all w-full sm:w-auto"
-                  style={{ background: `linear-gradient(135deg, ${scenario.imageAccent}, ${scenario.imageAccent}BB)` }}
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Launch Simulation</span>
-                </Link>
-              ) : (
-                <div className="px-6 py-3 rounded-2xl bg-slate-100 text-slate-400 font-bold text-sm border-2 border-slate-200 text-center">
-                  🔒 Coming Soon
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Learning Objectives */}
-          {cfg.learningObjectives && cfg.learningObjectives.length > 0 && (
-            <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4 shadow-sm">
-              <h2 className="font-black text-slate-800 flex items-center space-x-2">
-                <BookOpen className="w-5 h-5 text-indigo-500" />
-                <span>Learning Objectives</span>
-              </h2>
-              <ul className="space-y-2">
-                {cfg.learningObjectives.map((obj: string, i: number) => (
-                  <li key={i} className="flex items-start space-x-2 text-sm text-slate-600">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                    <span>{obj}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Strategic Paths */}
-          {cfg.strategicPaths && cfg.strategicPaths.length > 0 && (
-            <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4 shadow-sm">
-              <h2 className="font-black text-slate-800 flex items-center space-x-2">
-                <TrendingUp className="w-5 h-5 text-purple-500" />
-                <span>Strategic Approaches</span>
-              </h2>
-              <ul className="space-y-3">
-                {cfg.strategicPaths.map((path: any, i: number) => (
-                  <li key={i} className="flex items-start space-x-3">
-                    <div className="w-6 h-6 rounded-full bg-indigo-50 border-2 border-indigo-200 flex items-center justify-center text-indigo-700 font-black text-xs flex-shrink-0">
-                      {i + 1}
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-800">{path.name}</div>
-                      <div className="text-xs text-slate-500">{path.description}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Key Events Preview */}
-          {cfg.scheduledEvents && cfg.scheduledEvents.length > 0 && (
-            <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4 shadow-sm">
-              <h2 className="font-black text-slate-800 flex items-center space-x-2">
-                <Zap className="w-5 h-5 text-amber-500" />
-                <span>Expect These Events</span>
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {Array.from(new Set(cfg.scheduledEvents.map(e => e.type))).map((evt, i) => (
-                  <span key={i} className="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                    {evt.replace(/_/g, ' ')}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Supported Actions */}
-          {cfg.supportedActions && cfg.supportedActions.length > 0 && (
-            <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4 shadow-sm">
-              <h2 className="font-black text-slate-800 flex items-center space-x-2">
-                <Trophy className="w-5 h-5 text-amber-500" />
-                <span>Available Strategic Actions</span>
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {cfg.supportedActions.map((action, idx) => (
-                  <span key={idx} className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    {action.replace(/_/g, ' ')}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* CTA */}
-        {scenario.status === 'PLAYABLE' && (
-          <div
-            className="rounded-3xl p-8 text-center space-y-4 relative overflow-hidden"
-            style={{ background: `linear-gradient(135deg, ${scenario.imageAccent}18, ${scenario.imageAccent}08)`, borderColor: `${scenario.imageAccent}30`, borderWidth: 2, borderStyle: 'solid' }}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-16 space-y-10">
+        {/* Breadcrumb */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/scenarios"
+            className="inline-flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-atelier-muted hover:text-atelier-forest transition-colors"
           >
-            <h2 className="text-xl font-black text-slate-800">Ready to Start?</h2>
-            <p className="text-sm text-slate-500">Make decisions. See consequences. Build real skills.</p>
-            <Link
-              href={`/simulation/${scenarioId}`}
-              className="inline-flex items-center space-x-2 px-8 py-3.5 rounded-2xl text-white font-black text-sm shadow-lg hover:shadow-xl transition-all"
-              style={{ background: `linear-gradient(135deg, ${scenario.imageAccent}, ${scenario.imageAccent}CC)` }}
-            >
-              <Play className="w-5 h-5 fill-current" />
-              <span>Launch Simulation</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <ChevronLeft className="w-4 h-4" />
+            <span>Back to Case Dossiers</span>
+          </Link>
+
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-atelier-gold font-semibold">
+            MERFY DOSSIER · {scenario.id.toUpperCase()}
+          </span>
+        </div>
+
+        {/* Editorial Dossier Hero Card */}
+        <section className="bg-atelier-forest text-atelier-cream rounded-3xl p-7 sm:p-12 border border-atelier-gold/40 shadow-editorial-lg space-y-8">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-atelier-gold text-atelier-forest font-bold">
+              {scenario.domain}
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-atelier-cream">
+              Advisory Role: {scenario.role}
+            </span>
+            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-atelier-gold">
+              {cfg.durationDays} Day Engagement Horizon
+            </span>
           </div>
-        )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-tight leading-tight">
+                {scenario.name}
+              </h1>
+              <p className="text-sm sm:text-base text-atelier-cream/80 leading-relaxed max-w-2xl">
+                {cfg.overview || scenario.description}
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <Link
+                href={`/simulation/${scenarioId}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-4 rounded-xl bg-atelier-gold hover:bg-atelier-gold/90 text-atelier-forest font-bold text-xs uppercase tracking-[0.16em] transition-colors shadow-sm"
+              >
+                <span>View Architecture Blueprint</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Baseline Metrics Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/15">
+            <div className="bg-atelier-moss/60 border border-white/15 rounded-2xl p-4">
+              <div className="flex items-center space-x-1.5 text-[11px] font-mono uppercase text-atelier-gold">
+                <DollarSign className="w-3.5 h-3.5" />
+                <span>Starting Treasury</span>
+              </div>
+              <div className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
+                ${cfg.initialBusiness.startingCash.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="bg-atelier-moss/60 border border-white/15 rounded-2xl p-4">
+              <div className="flex items-center space-x-1.5 text-[11px] font-mono uppercase text-atelier-gold">
+                <Gauge className="w-3.5 h-3.5" />
+                <span>Base Capacity</span>
+              </div>
+              <div className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
+                {cfg.productionParams.baseProductionCapacity.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="bg-atelier-moss/60 border border-white/15 rounded-2xl p-4">
+              <div className="flex items-center space-x-1.5 text-[11px] font-mono uppercase text-atelier-gold">
+                <Layers className="w-3.5 h-3.5" />
+                <span>Buffer Stock</span>
+              </div>
+              <div className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
+                {cfg.inventoryParams.initialRawMaterials.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="bg-atelier-moss/60 border border-white/15 rounded-2xl p-4">
+              <div className="flex items-center space-x-1.5 text-[11px] font-mono uppercase text-atelier-gold">
+                <Target className="w-3.5 h-3.5" />
+                <span>Daily Overhead</span>
+              </div>
+              <div className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
+                ${cfg.initialBusiness.fixedDailyOverhead.toLocaleString()}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Objectives & Strategic Frameworks */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white border border-atelier-stone rounded-3xl p-7 shadow-editorial space-y-5">
+            <div className="flex items-center space-x-2.5 border-b border-atelier-stone pb-4">
+              <ShieldCheck className="w-5 h-5 text-atelier-gold" />
+              <h2 className="font-serif text-2xl font-semibold text-atelier-forest">Mandate Objectives</h2>
+            </div>
+
+            <ul className="space-y-3">
+              {cfg.learningObjectives.map((obj, idx) => (
+                <li key={idx} className="flex items-start space-x-3 text-sm text-atelier-muted leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 text-atelier-forest flex-shrink-0 mt-1" />
+                  <span>{obj}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-white border border-atelier-stone rounded-3xl p-7 shadow-editorial space-y-5">
+            <div className="flex items-center space-x-2.5 border-b border-atelier-stone pb-4">
+              <Compass className="w-5 h-5 text-atelier-gold" />
+              <h2 className="font-serif text-2xl font-semibold text-atelier-forest">Strategic Approaches</h2>
+            </div>
+
+            <div className="space-y-4">
+              {cfg.strategicPaths.map((path, idx) => (
+                <div key={idx} className="p-4 rounded-2xl bg-atelier-parchment/70 border border-atelier-stone space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-serif text-lg font-semibold text-atelier-forest">{path.name}</span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-atelier-gold font-bold">
+                      {path.focus}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-atelier-muted leading-relaxed">{path.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </main>
+
+      <BrochureFooter />
     </div>
   );
 }

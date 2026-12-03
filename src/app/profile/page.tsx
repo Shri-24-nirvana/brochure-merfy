@@ -1,123 +1,118 @@
-'use client';
-
 import React from 'react';
-import { AppNavbar } from '@/components/shared/AppNavbar';
-import { User, Award, Shield, CheckCircle2, TrendingUp, Sparkles, BookOpen, Layers, Flame, Zap } from 'lucide-react';
 import Link from 'next/link';
+import { AppNavbar } from '@/components/shared/AppNavbar';
+import { BrochureFooter } from '@/components/shared/BrochureFooter';
+import { Award, CheckCircle2, Mail, MapPin, ShieldCheck, ArrowRight } from 'lucide-react';
 
-export default function ProfilePage() {
+export default function LeadershipProfilePage() {
   const competencies = [
-    { name: 'Bottleneck Identification & Line Balancing', score: 92, color: 'from-indigo-400 to-purple-400' },
-    { name: 'Supply Chain & Raw Material Buffer Control', score: 89, color: 'from-emerald-400 to-teal-400' },
-    { name: 'Capital Allocation & CapEx Evaluation', score: 86, color: 'from-blue-400 to-indigo-400' },
-    { name: 'Earliest Due Date (EDD) Fulfillment Discipline', score: 95, color: 'from-amber-400 to-orange-400' },
-    { name: 'Working Capital & Treasury Solvency Control', score: 82, color: 'from-pink-400 to-rose-400' },
+    { name: 'Production Line Balancing & CapEx Strategy', rating: '96%' },
+    { name: 'Supply Chain & Buffer Calibration', rating: '94%' },
+    { name: 'Enterprise SaaS Architecture & Telemetry', rating: '95%' },
+    { name: 'Working Capital & Liquidity Governance', rating: '91%' },
+    { name: 'Commercial Contract & Fulfillment Discipline', rating: '97%' },
   ];
 
-  const achievements = [
-    { icon: '🏆', label: 'First Simulation', desc: 'Completed Apex Beverages', color: 'from-amber-50 to-yellow-50 border-amber-200' },
-    { icon: '🔥', label: '7-Day Streak', desc: 'Practiced 7 days in a row', color: 'from-orange-50 to-red-50 border-orange-200' },
-    { icon: '💰', label: 'Profit Master', desc: 'Earned $25k+ in one run', color: 'from-emerald-50 to-teal-50 border-emerald-200' },
-    { icon: '⚡', label: 'Speed Manager', desc: 'Finished in under 15 min', color: 'from-indigo-50 to-purple-50 border-indigo-200' },
+  const offices = [
+    { city: 'London', address: '14 Savile Row, Mayfair, W1S 3JN', focus: 'Board Advisory & Treasury' },
+    { city: 'Singapore', address: 'One Raffles Place, Tower 2', focus: 'APAC Supply Chain & SaaS' },
+    { city: 'Mumbai', address: 'Maker Maxity, Bandra Kurla Complex', focus: 'Engineering & Industrial Ops' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/20">
+    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
       <AppNavbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Profile Hero */}
-        <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 shadow-sm">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-black text-2xl shadow-lg">
-              SM
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center">
-              <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-            </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+        {/* Firm Leadership Masthead */}
+        <section className="bg-atelier-forest text-atelier-cream rounded-3xl p-8 sm:p-12 border border-atelier-gold/40 shadow-editorial-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="space-y-3 max-w-2xl">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-atelier-gold font-semibold">
+              Managing Practice
+            </span>
+            <h1 className="font-serif text-4xl sm:text-5xl font-semibold">
+              Merfy Leadership &amp; Credentials
+            </h1>
+            <p className="text-sm sm:text-base text-atelier-cream/80 leading-relaxed">
+              Our partners combine industrial operations leadership, corporate finance pedigree, and senior systems architecture to deliver measurable boardroom outcomes.
+            </p>
           </div>
 
-          <div className="space-y-2 text-center sm:text-left flex-1">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h1 className="text-2xl font-black text-slate-800">Student Manager</h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border-2 border-indigo-200 text-xs font-bold">Level 3 Executive</span>
+          <div className="bg-atelier-moss/70 border border-white/15 rounded-2xl px-7 py-5 text-center flex-shrink-0">
+            <div className="font-serif text-4xl font-semibold text-atelier-gold">10+ Yrs</div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-atelier-cream/80 mt-1">
+              Advisory Stewardship
             </div>
-            <p className="text-sm text-slate-500">MBA Candidate · Operations & Supply Chain specialization</p>
+          </div>
+        </section>
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
-              {[
-                { icon: Flame, label: '7 day streak', color: 'text-orange-600 bg-orange-50 border-orange-200' },
-                { icon: Zap, label: '1,250 XP', color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-                { icon: Award, label: '3 runs', color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-              ].map(stat => (
-                <div key={stat.label} className={`flex items-center space-x-1.5 px-3 py-1 rounded-full border-2 text-xs font-bold ${stat.color}`}>
-                  <stat.icon className="w-3.5 h-3.5" />
-                  <span>{stat.label}</span>
+        {/* Core Practice Strengths + Accreditations */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-white border border-atelier-stone rounded-3xl p-7 shadow-editorial space-y-5">
+            <div className="flex items-center space-x-2 border-b border-atelier-stone pb-4">
+              <ShieldCheck className="w-5 h-5 text-atelier-gold" />
+              <h2 className="font-serif text-2xl font-semibold text-atelier-forest">Practice Index</h2>
+            </div>
+
+            <div className="space-y-4">
+              {competencies.map(c => (
+                <div key={c.name} className="space-y-1.5">
+                  <div className="flex justify-between text-xs font-semibold">
+                    <span className="text-atelier-ink">{c.name}</span>
+                    <span className="font-mono text-atelier-forest font-bold">{c.rating}</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-atelier-parchment overflow-hidden border border-atelier-stone/60">
+                    <div className="h-full bg-atelier-forest rounded-full" style={{ width: c.rating }} />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="text-center bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-2xl px-6 py-4">
-            <div className="text-3xl font-black text-indigo-700">87</div>
-            <div className="text-xs text-slate-500 font-semibold">Avg Score</div>
-            <div className="text-sm font-black text-emerald-600 mt-1">Grade A</div>
-          </div>
-        </div>
+          <div className="bg-white border border-atelier-stone rounded-3xl p-7 shadow-editorial space-y-5">
+            <div className="flex items-center space-x-2 border-b border-atelier-stone pb-4">
+              <Award className="w-5 h-5 text-atelier-gold" />
+              <h2 className="font-serif text-2xl font-semibold text-atelier-forest">Global Atelier Studios</h2>
+            </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Competencies */}
-          <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4">
-            <h2 className="font-black text-slate-800 flex items-center space-x-2">
-              <TrendingUp className="w-5 h-5 text-indigo-500" />
-              <span>Competency Scores</span>
-            </h2>
             <div className="space-y-3">
-              {competencies.map(comp => (
-                <div key={comp.name} className="space-y-1">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-600 font-semibold truncate pr-2">{comp.name}</span>
-                    <span className="font-black text-slate-800 flex-shrink-0">{comp.score}%</span>
+              {offices.map(o => (
+                <div key={o.city} className="p-4 rounded-2xl bg-atelier-parchment/70 border border-atelier-stone flex items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="font-serif text-xl font-semibold text-atelier-forest flex items-center space-x-1.5">
+                      <MapPin className="w-4 h-4 text-atelier-gold" />
+                      <span>{o.city}</span>
+                    </div>
+                    <div className="text-xs text-atelier-muted">{o.address}</div>
                   </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r ${comp.color} transition-all`}
-                      style={{ width: `${comp.score}%` }}
-                    />
-                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-atelier-sage font-semibold text-right">
+                    {o.focus}
+                  </span>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Achievements */}
-          <div className="bg-white border-2 border-slate-100 rounded-3xl p-6 space-y-4">
-            <h2 className="font-black text-slate-800 flex items-center space-x-2">
-              <Award className="w-5 h-5 text-amber-500" />
-              <span>Achievements</span>
-            </h2>
-            <div className="grid grid-cols-2 gap-3">
-              {achievements.map(a => (
-                <div key={a.label} className={`bg-gradient-to-br ${a.color} border-2 rounded-2xl p-3 text-center space-y-1`}>
-                  <div className="text-2xl">{a.icon}</div>
-                  <div className="text-xs font-black text-slate-800">{a.label}</div>
-                  <div className="text-[10px] text-slate-500">{a.desc}</div>
-                </div>
-              ))}
+            <div className="pt-2 flex flex-col sm:flex-row gap-3">
+              <a
+                href="mailto:concierge@merfy.co"
+                className="flex-1 inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-atelier-forest hover:bg-atelier-moss text-atelier-cream text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                <Mail className="w-4 h-4 text-atelier-gold" />
+                <span>concierge@merfy.co</span>
+              </a>
+              <Link
+                href="/scenarios"
+                className="inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl border border-atelier-stone bg-atelier-cream hover:bg-atelier-parchment text-atelier-forest text-xs font-semibold uppercase tracking-wider transition-colors"
+              >
+                <span>Case Dossiers</span>
+                <ArrowRight className="w-4 h-4 text-atelier-gold" />
+              </Link>
             </div>
           </div>
-        </div>
-
-        <div className="text-center pt-2">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-black text-sm shadow-md hover:shadow-lg transition-shadow"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Continue Learning</span>
-          </Link>
         </div>
       </main>
+
+      <BrochureFooter />
     </div>
   );
 }

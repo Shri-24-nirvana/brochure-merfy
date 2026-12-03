@@ -1,105 +1,111 @@
-'use client';
-
 import React from 'react';
-import { AppNavbar } from '@/components/shared/AppNavbar';
-import { History, Play, CheckCircle2, Clock, Calendar, ArrowRight, XCircle } from 'lucide-react';
 import Link from 'next/link';
+import { AppNavbar } from '@/components/shared/AppNavbar';
+import { BrochureFooter } from '@/components/shared/BrochureFooter';
+import { ArrowRight, Calendar, CheckCircle2 } from 'lucide-react';
 
-export default function HistoryPage() {
-  const simulationRuns = [
-    { id: 'RUN-APEX-0921', scenario: 'Apex Beverages', domain: 'Manufacturing', date: 'Today', duration: '7 Sim Days', status: 'COMPLETED', profit: '$28,400', grade: 'A', score: 91 },
-    { id: 'RUN-APEX-0844', scenario: 'Apex Beverages', domain: 'Manufacturing', date: 'Yesterday', duration: '7 Sim Days', status: 'COMPLETED', profit: '$19,200', grade: 'B', score: 78 },
-    { id: 'RUN-APEX-0712', scenario: 'Apex Beverages', domain: 'Manufacturing', date: '2 days ago', duration: '4 Sim Days', status: 'FAILED', profit: '-$3,800', grade: 'D', score: 42 },
+export default function FirmHeritagePage() {
+  const milestones = [
+    {
+      year: '2026 · Q4',
+      code: 'MANDATE 09',
+      title: 'Apex Beverages Bottling Architecture',
+      sector: 'Manufacturing & Supply Chain',
+      outcome: '+28,400 Operating Surplus · 98% On-Time Delivery',
+      summary:
+        'Designed capacity expansion strategy, automated raw-material reorder thresholds, and executive telemetry across multi-line beverage facilities.',
+    },
+    {
+      year: '2026 · Q2',
+      code: 'MANDATE 06',
+      title: 'CloudScale SaaS Commercial Re-Platforming',
+      sector: 'Enterprise Software',
+      outcome: '$1.45M ARR Pipeline · 118% Net Retention',
+      summary:
+        'Re-architected pricing tiers, customer lifecycle telemetry, and sales-velocity governance across EMEA and APAC enterprise teams.',
+    },
+    {
+      year: '2025 · Q4',
+      code: 'MANDATE 03',
+      title: 'FinCorp Liquidity & Covenant Framework',
+      sector: 'Corporate Finance',
+      outcome: '18.4 Months Runway · 2.45x DSCR',
+      summary:
+        'Established working-capital discipline, automated payables staging, and board-ready solvency diagnostics.',
+    },
   ];
 
-  const gradeColors: Record<string, string> = {
-    'A+': 'bg-emerald-100 text-emerald-700',
-    'A': 'bg-blue-100 text-blue-700',
-    'B': 'bg-indigo-100 text-indigo-700',
-    'C': 'bg-amber-100 text-amber-700',
-    'D': 'bg-red-100 text-red-700',
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/20">
+    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
       <AppNavbar />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header */}
-        <div className="space-y-1">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-50 border-2 border-indigo-200 text-indigo-700 text-xs font-bold">
-            <History className="w-3.5 h-3.5" />
-            <span>SIMULATION HISTORY</span>
-          </div>
-          <h1 className="text-3xl font-black text-slate-800">Your Run History</h1>
-          <p className="text-sm text-slate-500">Review past simulations and track your improvement.</p>
+      <main className="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+        <div className="border-b border-atelier-stone pb-8 space-y-3">
+          <span className="font-mono text-xs uppercase tracking-[0.2em] text-atelier-gold font-semibold">
+            Firm Chronicle
+          </span>
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-atelier-forest">
+            Heritage &amp; Selected Milestones
+          </h1>
+          <p className="text-sm sm:text-base text-atelier-muted max-w-2xl leading-relaxed">
+            Founded on the principle that operational clarity and disciplined engineering belong together, Merfy maintains an enduring archive of client transformations.
+          </p>
         </div>
 
-        {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        {/* Summary Metrics */}
+        <div className="grid grid-cols-3 gap-4 sm:gap-6">
           {[
-            { label: 'Total Runs', value: '3', color: 'from-indigo-50 to-purple-50', border: 'border-indigo-200', text: 'text-indigo-700' },
-            { label: 'Avg Score', value: '70', color: 'from-emerald-50 to-teal-50', border: 'border-emerald-200', text: 'text-emerald-700' },
-            { label: 'Best Grade', value: 'A', color: 'from-amber-50 to-orange-50', border: 'border-amber-200', text: 'text-amber-700' },
+            { label: 'Active Offices', value: '3 Studios' },
+            { label: 'Sector Practices', value: '9 Verticals' },
+            { label: 'Audit Rating', value: 'Tier I' },
           ].map(stat => (
-            <div key={stat.label} className={`bg-gradient-to-br ${stat.color} border-2 ${stat.border} rounded-2xl p-3 sm:p-4 text-center`}>
-              <div className={`text-xl sm:text-2xl font-black ${stat.text}`}>{stat.value}</div>
-              <div className="text-[11px] sm:text-xs text-slate-500 mt-1">{stat.label}</div>
+            <div key={stat.label} className="bg-atelier-parchment border border-atelier-stone rounded-2xl p-5 text-center">
+              <div className="font-serif text-2xl sm:text-3xl font-semibold text-atelier-forest">{stat.value}</div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-atelier-muted mt-1">{stat.label}</div>
             </div>
           ))}
         </div>
 
-        {/* Run List */}
-        <div className="space-y-4">
-          {simulationRuns.map(run => (
-            <div key={run.id} className="bg-white border-2 border-slate-100 rounded-3xl p-4 sm:p-5 hover:border-indigo-200 hover:shadow-md transition-all">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center space-x-2 flex-wrap gap-1.5">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500">{run.id}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">{run.domain}</span>
-                    {run.status === 'COMPLETED'
-                      ? <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold flex items-center gap-1"><CheckCircle2 className="w-3 h-3" />Completed</span>
-                      : <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-semibold flex items-center gap-1"><XCircle className="w-3 h-3" />Failed</span>
-                    }
-                  </div>
-                  <h3 className="text-base font-black text-slate-800">{run.scenario}</h3>
-                  <div className="flex items-center space-x-3 text-xs text-slate-400">
-                    <span className="flex items-center space-x-1"><Calendar className="w-3.5 h-3.5" /><span>{run.date}</span></span>
-                    <span className="flex items-center space-x-1"><Clock className="w-3.5 h-3.5" /><span>{run.duration}</span></span>
-                  </div>
+        {/* Timeline */}
+        <div className="space-y-5">
+          {milestones.map(m => (
+            <article key={m.code} className="bg-white border border-atelier-stone rounded-3xl p-6 sm:p-8 shadow-editorial space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <div className="flex items-center space-x-2.5">
+                  <span className="px-2.5 py-0.5 rounded-full bg-atelier-forest text-atelier-cream font-semibold">
+                    {m.code}
+                  </span>
+                  <span className="text-atelier-gold font-semibold">{m.sector}</span>
                 </div>
-
-                <div className="flex items-center justify-between sm:justify-end space-x-3 border-t sm:border-t-0 border-slate-100 pt-2.5 sm:pt-0">
-                  <div className="sm:text-right">
-                    <div className={`text-sm font-black ${parseFloat(run.profit.replace(/[$,]/g, '')) >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{run.profit}</div>
-                    <div className="text-[10px] text-slate-400 font-mono">net profit</div>
-                  </div>
-                  <div className="flex items-center space-x-2.5">
-                    <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-black ${gradeColors[run.grade] || 'bg-slate-100 text-slate-700'}`}>
-                      {run.grade}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-black text-indigo-700">{run.score}</div>
-                      <div className="text-[10px] text-slate-400">score</div>
-                    </div>
-                  </div>
-                </div>
+                <span className="flex items-center space-x-1.5 text-atelier-muted">
+                  <Calendar className="w-3.5 h-3.5 text-atelier-gold" />
+                  <span>{m.year}</span>
+                </span>
               </div>
-            </div>
+
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-atelier-forest">{m.title}</h2>
+              <p className="text-sm text-atelier-muted leading-relaxed">{m.summary}</p>
+
+              <div className="pt-3 border-t border-atelier-stone/70 flex items-center space-x-2 text-xs font-mono font-bold text-atelier-forest">
+                <CheckCircle2 className="w-4 h-4 text-atelier-gold flex-shrink-0" />
+                <span>{m.outcome}</span>
+              </div>
+            </article>
           ))}
         </div>
 
-        <div className="text-center pt-4">
+        <div className="text-center pt-2">
           <Link
-            href="/dashboard"
-            className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-black text-sm shadow-md hover:shadow-lg transition-shadow"
+            href="/profile"
+            className="inline-flex items-center space-x-2 px-7 py-4 rounded-xl bg-atelier-forest hover:bg-atelier-moss text-atelier-cream text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
           >
-            <Play className="w-4 h-4" />
-            <span>Start New Simulation</span>
+            <span>View Leadership &amp; Credentials</span>
+            <ArrowRight className="w-4 h-4 text-atelier-gold" />
           </Link>
         </div>
       </main>
+
+      <BrochureFooter />
     </div>
   );
 }
