@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono, Pacifico } from 'next/font/google';
+import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -9,24 +17,17 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const pacifico = Pacifico({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-script',
-  display: 'swap',
-});
-
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Merfy — Interactive Business Simulation & Operations Judgment Platform',
+  title: 'Merfy — Interactive Business Simulation & Operations Platform',
   description:
-    'Merfy is an interactive business-operations platform where learners manage living companies, balance capital and capacity trade-offs, and earn verified executive audits.',
+    'Merfy places learners and executives inside living business worlds—bridging working capital, operational capacity, and P&L accountability without multiple-choice quizzes.',
 };
 
 export const viewport: Viewport = {
@@ -41,8 +42,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${pacifico.variable} ${jetbrains.variable}`}>
-      <body className="bg-merfy-bg text-merfy-navy font-sans antialiased min-h-screen flex flex-col selection:bg-merfy-orange selection:text-white">
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}>
+      <body className="bg-atelier-cream text-atelier-ink font-sans antialiased min-h-screen flex flex-col selection:bg-atelier-forest selection:text-atelier-cream">
         {children}
       </body>
     </html>

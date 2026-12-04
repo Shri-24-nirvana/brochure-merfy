@@ -3,10 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --bg-page: #F2F1F6;
-  --sheet-bg: #FFF9F5;
-  --merfy-navy: #161F3D;
-  --merfy-orange: #F97316;
+  --bg-cream: #FBF8F3;
+  --bg-parchment: #F3ECE0;
+  --atelier-forest: #143628;
+  --atelier-moss: #1F4D3A;
+  --atelier-gold: #B8893A;
+  --text-ink: #191D1A;
+  --text-muted: #55615B;
+  --border-stone: #E2D9C8;
 }
 
 * {
@@ -20,24 +24,38 @@ html {
 html, body {
   max-width: 100%;
   overflow-x: hidden;
-  background-color: var(--bg-page);
-  color: var(--merfy-navy);
+  background-color: var(--bg-cream);
+  color: var(--text-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.brochure-card {
-  background: #FFFFFF;
-  border-radius: 16px;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 6px 22px -6px rgba(22, 31, 61, 0.08), 0 1px 3px rgba(22, 31, 61, 0.04);
+/* Subtle architectural grid for Warm Atelier folio paper */
+.atelier-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 54, 40, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 54, 40, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-.brochure-sheet {
+/* Exact A4 Portrait Sheet Dimensions (210mm x 297mm) */
+.a4-folio {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #FBF8F3;
+  border: 1px solid #E2D9C8;
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(160deg, #FFFBF8 0%, #F7F7FB 52%, #F6F9FD 100%);
-  box-shadow: 0 24px 60px -18px rgba(22, 31, 61, 0.14), 0 4px 14px rgba(22, 31, 61, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hairline-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #D7CCB9 15%, #D7CCB9 85%, transparent 100%);
 }
 
 .scrollbar-none {
@@ -53,18 +71,32 @@ html, body {
     size: A4 portrait;
     margin: 0;
   }
+
+  html,
   body {
-    background: #FFFFFF !important;
+    width: 210mm;
+    background: #FBF8F3 !important;
+    color: #191D1A !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  .brochure-sheet {
-    box-shadow: none !important;
-    border-radius: 0 !important;
+
+  .a4-folio {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
     margin: 0 !important;
-    break-after: page;
+    border: none !important;
+    box-shadow: none !important;
     page-break-after: always;
+    break-after: page;
+    overflow: hidden;
   }
-  .brochure-sheet:last-of-type {
-    break-after: auto;
+
+  .a4-folio:last-of-type {
     page-break-after: auto;
+    break-after: auto;
   }
 }

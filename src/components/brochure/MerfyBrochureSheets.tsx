@@ -4,776 +4,620 @@ import React, { useState } from 'react';
 import { MerfyLogo } from '@/components/shared/MerfyLogo';
 import { QRCodeSVG } from 'qrcode.react';
 import {
-  User,
-  Pause,
-  BarChart3,
-  Briefcase,
   CheckCircle2,
   XCircle,
   Trophy,
-  FileText,
-  Zap,
-  Award,
-  Code2,
-  Target,
-  Star,
-  Calendar,
-  Users,
-  Search,
   Check,
   Phone,
   Mail,
-  Globe,
   MapPin,
-  Cpu,
   Truck,
   Factory,
-  TrendingUp,
-  Layers,
-  Filter,
-  List,
-  Download,
   Compass,
   Smartphone,
   ExternalLink,
   Copy,
-  GraduationCap,
-  Building2,
-  Flame,
-  PauseCircle,
-  Clock,
-  Wallet,
+  Search,
+  Globe,
 } from 'lucide-react';
 
 const LIVE_DEMO_URL = 'https://merfy-demo-web.onrender.com';
 
-// Shared pastel sheet wrapper matching the brochure A4 card dimensions & pastel orb atmosphere
-const SheetFrame: React.FC<{
+// Shared exact-A4 (210mm x 297mm) Warm Atelier Editorial Folio wrapper
+const A4Folio: React.FC<{
   id: string;
-  pageNumber?: string;
-  pillText?: string;
-  pillColor?: string;
+  folioNumber?: string;
+  sectionTag?: string;
   hideHeader?: boolean;
   children: React.ReactNode;
-}> = ({ id, pageNumber, pillText, pillColor = 'bg-blue-100 text-blue-600', hideHeader = false, children }) => {
+}> = ({ id, folioNumber, sectionTag, hideHeader = false, children }) => {
   return (
-    <section
+    <article
       id={id}
-      className="brochure-sheet rounded-3xl max-w-[920px] w-full mx-auto px-6 sm:px-11 py-8 sm:py-10 flex flex-col justify-between min-h-[1080px]"
+      className="a4-folio atelier-grid px-8 sm:px-11 py-7 sm:py-9 shadow-editorial"
     >
-      {/* Subtle Pastel Background Orbs */}
-      <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-orange-200/35" />
-      <div className="pointer-events-none absolute top-[35%] -left-28 w-72 h-72 rounded-full bg-purple-200/30" />
-      <div className="pointer-events-none absolute -bottom-24 right-[10%] w-80 h-80 rounded-full bg-sky-200/30" />
-
-      <div className="relative z-10 flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col justify-between">
         {!hideHeader && (
-          <div className="flex items-center justify-between mb-6">
-            <MerfyLogo size="md" />
-            {pillText && (
-              <span className={`px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${pillColor}`}>
-                {pillText}
+          <header className="flex items-center justify-between pb-3.5 mb-5 border-b border-atelier-stone">
+            <MerfyLogo size="sm" />
+            {sectionTag && (
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-atelier-forest">
+                {sectionTag}
               </span>
             )}
-          </div>
+          </header>
         )}
 
         <div className="flex-1 flex flex-col justify-between">{children}</div>
       </div>
 
-      {pageNumber && (
-        <div className="relative z-10 pt-6 mt-6 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-400 font-medium">
-          <span>Merfy | Interactive Business Simulation &amp; Operations Platform</span>
-          <span className="font-bold text-orange-500">{pageNumber}</span>
-        </div>
+      {folioNumber && (
+        <footer className="pt-4 mt-5 border-t border-atelier-stone flex items-center justify-between text-[10px] text-atelier-muted font-medium">
+          <span>Merfy — Executive Business Simulation &amp; Operations Judgment Platform</span>
+          <span className="font-mono font-bold text-atelier-gold tracking-widest">FOLIO {folioNumber} / 08</span>
+        </footer>
       )}
-    </section>
+    </article>
   );
 };
 
 // ==========================================
-// PAGE 01 — COVER, THE PROBLEM & CORE PILLARS
+// FOLIO 01 — COVER, THE PROBLEM & CORE PILLARS
 // ==========================================
-export const BrochurePage01: React.FC = () => {
-  const steps = [
-    { num: '1', label: 'Brief', bg: 'bg-blue-500' },
-    { num: '2', label: 'Observe', bg: 'bg-purple-500' },
-    { num: '3', label: 'Decide', bg: 'bg-emerald-500' },
-    { num: '4', label: 'Adapt', bg: 'bg-orange-500' },
-    { num: '5', label: 'Compound', bg: 'bg-rose-500' },
-  ];
+export const Folio01CoverAndThesis: React.FC = () => {
+  const steps = ['01 Brief', '02 Observe', '03 Decide', '04 Adapt', '05 Compound'];
 
   const heroStats = [
-    { val: '5', lbl: 'Playable Scenarios', sub: 'Easy to Hard difficulty', cls: 'text-indigo-600' },
-    { val: '2', lbl: 'Visual Worlds', sub: 'SVG Floor & 2.5D Depot', cls: 'text-blue-600' },
-    { val: '3', lbl: 'Business Settings', sub: 'Beverages, Bakery & Freight', cls: 'text-emerald-600' },
-    { val: '5–10m', lbl: 'Target Session', sub: 'Compresses 5–7 sim days', cls: 'text-orange-500' },
+    { val: '5', lbl: 'Playable Scenarios', sub: 'Easy to Hard difficulty' },
+    { val: '2', lbl: 'Visual Worlds', sub: 'SVG Floor & 2.5D Depot' },
+    { val: '3', lbl: 'Business Settings', sub: 'Beverages, Bakery & Freight' },
+    { val: '5–10m', lbl: 'Target Session', sub: 'Compresses 5–7 sim days' },
   ];
 
   const problems = [
     {
+      num: '01',
       tag: 'PASSIVE TESTING',
       title: 'Quizzes freeze the world one question at a time',
-      desc: 'Traditional assessments follow a rigid Question → Answer → Next Question loop. Nothing moves unless you click.',
-      icon: PauseCircle,
-      accent: 'border-l-rose-500',
-      iconBg: 'bg-rose-500',
+      desc: 'Traditional tests follow a rigid Question → Answer → Next Question loop. Nothing moves unless you click.',
     },
     {
+      num: '02',
       tag: 'CASE STUDY FATIGUE',
       title: 'Long readings instead of real-time judgment',
-      desc: 'Students write theoretical memos without feeling working capital tighten or deadlines slip.',
-      icon: FileText,
-      accent: 'border-l-amber-500',
-      iconBg: 'bg-amber-500',
+      desc: 'Written cases ask for static memos without ever feeling working capital tighten or deadlines slip.',
     },
     {
+      num: '03',
       tag: 'SKILL VISIBILITY GAP',
-      title: 'Technical profiles miss operational judgment',
-      desc: 'Candidates list coding credentials yet lack measurable proof of cash, capacity, and trade-off discipline.',
-      icon: BarChart3,
-      accent: 'border-l-indigo-500',
-      iconBg: 'bg-indigo-500',
+      title: 'Technical profiles miss operational decision-making',
+      desc: 'Graduates list technical credentials yet lack measurable proof of cash, capacity, and trade-off discipline.',
     },
   ];
 
   const sixFeatures = [
     {
+      num: 'I.',
       title: 'Living Visual Worlds',
-      desc: 'Animated bottling conveyors & 2.5D isometric freight depots that run even when you wait.',
-      icon: Factory,
-      accent: 'border-l-blue-500',
-      iconBg: 'bg-blue-500',
+      desc: 'Animated bottling conveyors & 2.5D depots running continuously—turning inaction into real consequences.',
     },
     {
+      num: 'II.',
       title: 'Real Cash & Trade-Offs',
-      desc: 'CapEx upgrades, overdrive penalties, diesel, and late fees share the exact same cash pool.',
-      icon: Wallet,
-      accent: 'border-l-emerald-500',
-      iconBg: 'bg-emerald-500',
+      desc: 'CapEx upgrades, overtime slopes, diesel, maintenance bills, and penalties draw from one shared cash pool.',
     },
     {
-      title: 'Emergent Events',
-      desc: 'Respond mid-run to supplier resin hikes, machine breakdowns, and urgent spot contracts.',
-      icon: Zap,
-      accent: 'border-l-orange-500',
-      iconBg: 'bg-orange-500',
+      num: 'III.',
+      title: 'Emergent Events & Alerts',
+      desc: 'Respond mid-run to supplier resin hikes, sudden breakdowns, and urgent wholesale spot offers.',
     },
     {
+      num: 'IV.',
       title: 'Irreversible Decisions',
-      desc: 'No generic undo button—unfulfilled deadlines trigger penalties and lost working capital.',
-      icon: Target,
-      accent: 'border-l-pink-500',
-      iconBg: 'bg-pink-500',
+      desc: 'No undo button. Over-committing capacity triggers penalties; skipped maintenance invites downtime.',
     },
     {
+      num: 'V.',
       title: 'Dual Pacing Engine',
-      desc: 'Decision-Stop runs for onboarding, plus live continuous runs with pause support.',
-      icon: Pause,
-      accent: 'border-l-purple-500',
-      iconBg: 'bg-purple-500',
+      desc: 'Decision-Stop runs for onboarding, plus live continuous runs with optional pause support.',
     },
     {
+      num: 'VI.',
       title: 'Hidden Score, Full Audit',
-      desc: 'No exam bar mid-game; post-run scorecard reveals Grade (/100), P&L, and decision history.',
-      icon: Trophy,
-      accent: 'border-l-sky-500',
-      iconBg: 'bg-sky-500',
+      desc: 'No exam distractions mid-run; post-run audit reveals Grade (/100), P&L ledger, and decision chronology.',
     },
   ];
 
   return (
-    <SheetFrame id="page-1" hideHeader>
-      <div className="space-y-5 text-center pt-1">
+    <A4Folio id="page-1" hideHeader>
+      {/* Top Executive Masthead */}
+      <div className="space-y-4 text-center pt-1">
         <div className="flex justify-center">
-          <MerfyLogo size="lg" />
+          <MerfyLogo size="lg" showTagline />
         </div>
 
-        <div className="inline-block px-4 py-1.5 rounded-full bg-orange-100/90 text-orange-600 text-[11px] font-extrabold uppercase tracking-wider">
-          EXECUTIVE OPERATIONS SIMULATION PLATFORM
+        <div className="inline-flex items-center space-x-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-atelier-gold border-y border-atelier-stone py-1 px-4">
+          <span>Executive Operations Simulation</span>
+          <span>·</span>
+          <span>Edition MMXXVI</span>
         </div>
 
-        <div className="space-y-2">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-merfy-navy tracking-tight leading-[1.1]">
-            Run the Business.
-            <br />
-            Don&apos;t Just Answer a <span className="text-orange-500">Quiz About It.</span>
-          </h1>
-          <div className="w-16 h-1.5 rounded-full bg-orange-500 mx-auto" />
-        </div>
+        <h1 className="font-serif text-4xl sm:text-[2.75rem] font-semibold text-atelier-forest tracking-tight leading-[1.08]">
+          Run the Business.{' '}
+          <span className="italic font-normal text-atelier-gold">Don&apos;t Just Answer a Quiz About It.</span>
+        </h1>
 
-        {/* 5-Step Pill Stepper */}
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+        <p className="text-xs sm:text-[13px] text-atelier-muted leading-relaxed max-w-xl mx-auto">
+          Merfy places students and management cohorts in the executive seat of a living enterprise—where clocks keep ticking, working capital tightens, and every trade-off compounds on the P&amp;L.
+        </p>
+
+        {/* Minimalist Process Strip */}
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] font-semibold text-atelier-forest pt-0.5">
           {steps.map((s, idx) => (
-            <React.Fragment key={s.num}>
-              <div className="brochure-card px-3 py-1.5 flex items-center space-x-2 rounded-full">
-                <span className={`w-5 h-5 rounded-full ${s.bg} text-white text-[11px] font-extrabold flex items-center justify-center`}>
-                  {s.num}
-                </span>
-                <span className="text-xs font-bold text-merfy-navy">{s.label}</span>
-              </div>
-              {idx < steps.length - 1 && <span className="text-slate-300 font-bold text-sm hidden sm:inline">&rsaquo;</span>}
+            <React.Fragment key={s}>
+              <span>{s}</span>
+              {idx < steps.length - 1 && <span className="text-atelier-gold">›</span>}
             </React.Fragment>
           ))}
         </div>
+      </div>
 
-        {/* Overview Paragraph */}
-        <p className="text-xs sm:text-sm text-merfy-slate leading-relaxed max-w-2xl mx-auto">
-          Merfy places students and management cohorts in the executive seat of a living company—where production clocks keep ticking, cash tightens, and every operational trade-off compounds directly on the P&amp;L.
-        </p>
+      {/* 4-Column Flat KPI Strip */}
+      <div className="grid grid-cols-4 divide-x divide-atelier-stone border-y border-atelier-stone bg-white py-3.5 my-4 text-center">
+        {heroStats.map(s => (
+          <div key={s.lbl} className="px-2">
+            <div className="font-serif text-2xl font-bold text-atelier-forest leading-none">{s.val}</div>
+            <div className="text-[11px] font-bold text-atelier-ink mt-1">{s.lbl}</div>
+            <div className="text-[9px] text-atelier-muted">{s.sub}</div>
+          </div>
+        ))}
+      </div>
 
-        {/* 4 Hero Stat Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto">
-          {heroStats.map(s => (
-            <div key={s.lbl} className="brochure-card py-2.5 px-3 text-center">
-              <div className={`text-lg font-black ${s.cls}`}>{s.val}</div>
-              <div className="text-[11px] font-extrabold text-merfy-navy">{s.lbl}</div>
-              <div className="text-[9px] text-slate-400">{s.sub}</div>
+      {/* Section 1: The Problem (Open Hairline Columns) */}
+      <div className="space-y-2.5">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#9F3A32]">
+          The Problem · Static Cases Wait, Real Businesses Don&apos;t
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-atelier-stone border-t border-atelier-stone pt-3">
+          {problems.map((p, idx) => (
+            <div key={p.tag} className={`py-2 sm:py-0 ${idx > 0 ? 'sm:pl-4' : ''} ${idx < 2 ? 'sm:pr-4' : ''} space-y-1`}>
+              <div className="font-mono text-[9px] font-bold text-atelier-gold uppercase tracking-wider">
+                {p.num} / {p.tag}
+              </div>
+              <h3 className="font-serif text-[15px] font-semibold text-atelier-forest leading-snug">{p.title}</h3>
+              <p className="text-[11px] text-atelier-muted leading-relaxed">{p.desc}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* ACT 1: THE PROBLEM */}
-      <div className="space-y-2.5 mt-5">
-        <div className="flex items-center justify-between">
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-500">
-            THE PROBLEM · STATIC TESTS WAIT, REAL BUSINESSES DON&apos;T
-          </div>
+      {/* Section 2: Six Connected Capabilities (Open Grid, Top Hairlines Only) */}
+      <div className="space-y-2.5 mt-4">
+        <div className="flex items-baseline justify-between border-b border-atelier-stone pb-1.5">
+          <h2 className="font-serif text-xl font-semibold text-atelier-forest">Six Connected Simulation Pillars</h2>
+          <span className="font-mono text-[9.5px] uppercase tracking-wider text-atelier-gold">Core Architecture</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {problems.map(item => {
-            const Icon = item.icon;
-            return (
-              <div key={item.tag} className={`brochure-card p-3.5 border-l-4 ${item.accent} space-y-1.5`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">{item.tag}</span>
-                  <div className={`w-7 h-7 rounded-full ${item.iconBg} text-white flex items-center justify-center`}>
-                    <Icon className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-                <h3 className="text-xs font-extrabold text-merfy-navy leading-snug">{item.title}</h3>
-                <p className="text-[11px] text-merfy-slate leading-relaxed">{item.desc}</p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-3.5 pt-1">
+          {sixFeatures.map(f => (
+            <div key={f.num} className="border-t-2 border-atelier-forest pt-2 space-y-1">
+              <div className="flex items-baseline space-x-1.5">
+                <span className="font-mono text-[10px] font-bold text-atelier-gold">{f.num}</span>
+                <h3 className="text-xs font-extrabold text-atelier-forest">{f.title}</h3>
               </div>
-            );
-          })}
+              <p className="text-[10.5px] text-atelier-muted leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* ACT 2: SIX CORE CAPABILITIES */}
-      <div className="space-y-2.5 mt-5">
-        <div className="text-center space-y-0.5">
-          <h2 className="text-lg font-extrabold text-merfy-navy">Everything Your Cohort Needs</h2>
-          <p className="text-[11px] text-merfy-slate">Six connected simulation pillars inside one platform.</p>
+      {/* Bottom Executive Anchor Strip */}
+      <div className="mt-5 bg-atelier-forest text-atelier-cream px-5 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 border-t-2 border-atelier-gold">
+        <div className="font-serif text-sm font-semibold text-atelier-gold">
+          Executive Operations &amp; Institutional Cohort Desk
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {sixFeatures.map(tool => {
-            const Icon = tool.icon;
-            return (
-              <div key={tool.title} className={`brochure-card p-3.5 border-l-4 ${tool.accent} space-y-1.5`}>
-                <div className={`w-8 h-8 rounded-full ${tool.iconBg} text-white flex items-center justify-center`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-extrabold text-merfy-navy">{tool.title}</h3>
-                <p className="text-[11px] text-merfy-slate leading-relaxed">{tool.desc}</p>
-              </div>
-            );
-          })}
+        <div className="font-mono text-[10px] text-atelier-cream/85">
+          concierge@merfy.co &nbsp;|&nbsp; merfy-demo-web.onrender.com
         </div>
       </div>
-
-      {/* Orange CTA Pill Footer */}
-      <div className="mt-5 space-y-2 text-center">
-        <div className="rounded-2xl bg-gradient-to-r from-[#FF6B1A] to-[#FF8533] text-white py-3.5 px-6 shadow-md">
-          <div className="text-sm font-extrabold">Take the Executive Seat in Minutes</div>
-          <div className="text-xs text-white/95 font-medium mt-0.5">
-            concierge@merfy.co &nbsp;|&nbsp; merfy-demo-web.onrender.com &nbsp;|&nbsp; Browser-Ready on Desktop &amp; Mobile
-          </div>
-        </div>
-      </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 02 — MEET MERFY: OPERATING DOSSIER
+// FOLIO 02 — MEET MERFY: OPERATING DOSSIER
 // ==========================================
-export const BrochurePage02: React.FC = () => {
+export const Folio02OperatingDossier: React.FC = () => {
   const worlds = [
-    { name: 'Apex Craft Beverages', tag: 'Bottling Floor SVG', meta: '800 b/day · ₹80k Cash', pill: 'bg-blue-50 text-blue-600' },
-    { name: 'Sweet Crumb Bakery', tag: 'Central Kitchen SVG', meta: '120 cakes/d · ₹30k Cash', pill: 'bg-orange-50 text-orange-600' },
-    { name: 'Sahyadri Freight · Pune', tag: '2.5D Isometric Depot', meta: '2 Trucks · ₹45k–₹80k', pill: 'bg-emerald-50 text-emerald-600' },
-    { name: 'OmniMart Express', tag: 'Omnichannel Retail (Next)', meta: 'Merchandising · Lanes', pill: 'bg-purple-50 text-purple-600' },
-    { name: 'FinCorp Treasury', tag: 'Corporate Treasury (Next)', meta: 'DSCR · Liquidity Runway', pill: 'bg-amber-50 text-amber-700' },
-    { name: 'Vulcan Steelworks', tag: 'Heavy Ops (Next)', meta: 'Furnace · Slab Caster', pill: 'bg-rose-50 text-rose-600' },
+    { name: 'Apex Craft Beverages', meta: 'Bottling Floor SVG · ₹80k Cash · 800 b/day' },
+    { name: 'Sweet Crumb Bakery', meta: 'Central Kitchen SVG · ₹30k Cash · 120 cakes/day' },
+    { name: 'Sahyadri Freight · Pune', meta: '2.5D Isometric Depot · ₹45k–₹80k · 2 Trucks' },
+    { name: 'OmniMart Express (Next)', meta: 'Omnichannel Retail · Margin & Lane Allocation' },
+    { name: 'FinCorp Treasury (Next)', meta: 'Corporate Treasury · DSCR & Liquidity Covenant' },
+    { name: 'Vulcan Steelworks (Next)', meta: 'Heavy Operations · Furnace & Slab Scheduling' },
   ];
 
   const profileItems = [
-    { title: 'Executive Briefing', desc: 'Role assignment, opening cash, and strategic dilemma.', icon: User, bg: 'bg-blue-500' },
-    { title: 'Operating Constraints', desc: 'Fixed overheads, overtime slopes, and solvency limits.', icon: Pause, bg: 'bg-purple-500' },
-    { title: 'Factory & Depot Telemetry', desc: 'Live conveyor output, fuel levels, and truck wear.', icon: Zap, bg: 'bg-emerald-500' },
-    { title: 'CapEx & Upgrades', desc: 'Evaluate new lines, ovens, or trucks against lead time.', icon: FileText, bg: 'bg-orange-500' },
-    { title: 'Wholesale Contracts', desc: 'Incoming customer orders with pricing & late clauses.', icon: Code2, bg: 'bg-pink-500' },
-    { title: 'Core Competencies', desc: 'Verified evidence of capacity balancing and liquidity.', icon: Target, bg: 'bg-sky-500' },
-    { title: 'Audited Milestones', desc: 'On-time fulfillment rate across manufacturing runs.', icon: Award, bg: 'bg-amber-500' },
-    { title: 'Decision Chronicle', desc: 'Chronological log of every choice and financial delta.', icon: Star, bg: 'bg-slate-600' },
+    { num: '01', title: 'Executive Briefing', desc: 'Role assignment, opening cash position, and strategic mandate.' },
+    { num: '02', title: 'Operating Constraints', desc: 'Fixed overheads, overtime unit slopes, and solvency bounds.' },
+    { num: '03', title: 'Factory & Depot Telemetry', desc: 'Conveyor throughput, diesel pumps, and equipment wear indicators.' },
+    { num: '04', title: 'CapEx & Expansions', desc: 'Evaluate machine purchases, ovens, or trucks against lead times.' },
+    { num: '05', title: 'Wholesale Contracts', desc: 'Incoming customer orders with pricing, volume & penalty clauses.' },
+    { num: '06', title: 'Core Competencies', desc: 'Verified evidence of capacity balancing and cash discipline.' },
+    { num: '07', title: 'Audited Milestones', desc: 'Measured on-time fulfillment rates across completed runs.' },
+    { num: '08', title: 'Decision Chronicle', desc: 'Chronological ledger of every management intervention & P&L delta.' },
   ];
 
   return (
-    <SheetFrame id="page-2" pageNumber="02" pillText="MEET MERFY · OPERATING DOSSIER" pillColor="bg-indigo-100 text-indigo-600">
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">Operating Dossier</h2>
-          <div className="w-12 h-1 rounded-full bg-blue-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
-            Every learner builds a verifiable decision record across living companies—giving faculty and employers clear proof of how a candidate manages real business trade-offs.
+    <A4Folio id="page-2" folioNumber="02" sectionTag="MEET MERFY · OPERATING DOSSIER">
+      <div className="space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">Operating Dossier</h2>
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
+            Every learner builds a verifiable operational decision record across living companies—giving faculty and employers clear proof of management judgment.
           </p>
         </div>
 
-        {/* Browser Mockup Preview Window */}
-        <div className="brochure-card p-3 sm:p-4 space-y-3 bg-white/95">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
-            <div className="flex items-center space-x-2 text-[10px] font-bold text-slate-400">
-              <span className="text-emerald-600">OPERATOR · PROFILE</span>
-              <span className="hidden sm:inline px-2.5 py-1 rounded-lg bg-slate-100 text-slate-400 font-normal">Search scenarios or runs...</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <div className="w-6 h-6 rounded-full bg-indigo-600 text-white text-[9px] font-black flex items-center justify-center">AK</div>
-              <div className="text-[10px] leading-tight hidden sm:block">
-                <div className="font-bold text-merfy-navy">Arjun Kapoor</div>
-                <div className="text-slate-400 text-[9px]">Ops Fellow</div>
-              </div>
-            </div>
+        {/* Clean Architectural Dossier Ledger Frame (Flat borders, no card stacking) */}
+        <div className="border border-atelier-stone bg-white">
+          <div className="px-4 py-2 bg-atelier-parchment/70 border-b border-atelier-stone flex items-center justify-between font-mono text-[9.5px] text-atelier-muted">
+            <span>MERFY PLATFORM · EXECUTIVE DOSSIER LEDGER</span>
+            <span className="text-atelier-forest font-bold">VERIFIED SIMULATION RECORD</span>
           </div>
 
-          <div className="rounded-2xl bg-gradient-to-r from-[#233276] via-[#2B3D8F] to-[#3B4BA8] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center space-x-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-black text-base">
-                AK
+          <div className="bg-atelier-forest text-atelier-cream px-5 py-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="font-mono text-[9.5px] text-atelier-gold uppercase tracking-wider">
+                Apex Craft Beverages · VP of Operations
+              </div>
+              <div className="font-serif text-xl font-semibold text-white mt-0.5">
+                Arjun Kapoor — Grade A (94 / 100)
+              </div>
+              <div className="text-[11px] text-atelier-cream/75 mt-0.5">
+                7-Day Manufacturing Cohort · Zero Missed Deadlines
+              </div>
+            </div>
+            <div className="flex items-center space-x-5 text-right">
+              <div>
+                <div className="font-mono text-lg font-bold text-atelier-gold">94%</div>
+                <div className="font-mono text-[8.5px] uppercase text-atelier-cream/70">Utilization</div>
               </div>
               <div>
-                <div className="text-sm font-extrabold flex items-center space-x-1.5">
-                  <span>Arjun Kapoor</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">Verified Run</span>
-                </div>
-                <div className="text-[10px] text-white/75 mt-0.5">
-                  Apex Craft Beverages · VP of Operations · 7-Day Manufacturing Run
-                </div>
-                <div className="flex items-center space-x-2 mt-1.5 text-[9px] font-mono text-white/80">
-                  <span className="px-2 py-0.5 rounded bg-white/15">Grade A · 94/100</span>
-                  <span>Zero Missed Deadlines</span>
-                </div>
+                <div className="font-mono text-lg font-bold text-white">#14</div>
+                <div className="font-mono text-[8.5px] uppercase text-atelier-cream/70">Cohort Rank</div>
               </div>
-            </div>
-
-            <div className="flex items-center space-x-5">
-              <div className="text-center">
-                <div className="text-lg font-black">94%</div>
-                <div className="text-[8px] uppercase text-white/70">Utilization</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg font-black">#14</div>
-                <div className="text-[8px] uppercase text-white/70">Cohort Rank</div>
-              </div>
-              <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20 text-[10px] font-bold">
-                P&amp;L Audit
-              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="grid grid-cols-4 divide-x divide-atelier-stone border-b border-atelier-stone text-center py-2.5 bg-atelier-cream/50">
             {[
-              { val: '₹1,14,200', lbl: 'Closing Cash', cls: 'text-indigo-600' },
-              { val: '5 / 5', lbl: 'Scenarios Cleared', cls: 'text-blue-600' },
-              { val: '100%', lbl: 'On-Time Rate', cls: 'text-emerald-600' },
-              { val: '+₹34,200', lbl: 'Net Surplus', cls: 'text-orange-500' },
+              { val: '₹1,14,200', lbl: 'Closing Cash' },
+              { val: '5 / 5', lbl: 'Scenarios Cleared' },
+              { val: '100%', lbl: 'On-Time Delivery' },
+              { val: '+₹34,200', lbl: 'Net Surplus' },
             ].map(s => (
-              <div key={s.lbl} className="rounded-xl border border-slate-100 bg-slate-50/60 py-2 px-1">
-                <div className={`text-sm font-black ${s.cls}`}>{s.val}</div>
-                <div className="text-[9px] text-slate-400 font-semibold">{s.lbl}</div>
+              <div key={s.lbl} className="px-2">
+                <div className="font-mono text-xs font-bold text-atelier-forest">{s.val}</div>
+                <div className="text-[9px] text-atelier-muted">{s.lbl}</div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 space-y-2">
-            <div className="text-[10px] font-extrabold text-merfy-navy flex items-center justify-between">
-              <span>Live Business Settings &amp; Roadmap Domains</span>
-              <span className="text-emerald-600">3 Core + Expansion Worlds</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {worlds.map(w => (
-                <div key={w.name} className="bg-white border border-slate-200/80 rounded-xl p-2.5 space-y-1">
-                  <div className="text-[11px] font-extrabold text-merfy-navy truncate">{w.name}</div>
-                  <div className="text-[9px] text-slate-400 truncate">{w.tag}</div>
-                  <div className={`inline-block text-[9px] font-bold px-2 py-0.5 rounded-md ${w.pill}`}>
-                    {w.meta}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-atelier-stone text-[11px]">
+            {worlds.map(w => (
+              <div key={w.name} className="p-3">
+                <div className="font-bold text-atelier-forest truncate">{w.name}</div>
+                <div className="font-mono text-[9.5px] text-atelier-muted mt-0.5 truncate">{w.meta}</div>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="text-[10px] text-slate-400 -mt-3">Operating dossier preview from the Merfy platform.</div>
 
-        <div className="space-y-3">
-          <h3 className="text-lg font-extrabold text-merfy-navy">Everything in one operating record</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {profileItems.map(item => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="brochure-card p-3.5 flex items-center space-x-3">
-                  <div className={`w-9 h-9 rounded-full ${item.bg} text-white flex items-center justify-center flex-shrink-0`}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-extrabold text-merfy-navy">{item.title}</div>
-                    <div className="text-[11px] text-merfy-slate mt-0.5">{item.desc}</div>
-                  </div>
+        {/* Open 2-Column Editorial Ledger (Zero Cards) */}
+        <div className="space-y-2.5">
+          <h3 className="font-serif text-lg font-semibold text-atelier-forest border-b border-atelier-stone pb-1.5">
+            Everything Captured in One Operating Record
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 divide-y divide-atelier-stone">
+            {profileItems.map(item => (
+              <div key={item.num} className="py-2.5 flex items-baseline space-x-3">
+                <span className="font-mono text-[10px] font-bold text-atelier-gold flex-shrink-0">{item.num}</span>
+                <div>
+                  <div className="text-xs font-extrabold text-atelier-forest">{item.title}</div>
+                  <div className="text-[11px] text-atelier-muted mt-0.5">{item.desc}</div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 03 — HOW IT WORKS & OPERATING CADENCE
+// FOLIO 03 — METHODOLOGY & OPERATING CADENCE
 // ==========================================
-export const BrochurePage03: React.FC = () => {
+export const Folio03CadenceAndJourney: React.FC = () => {
   const journey = [
-    { step: '01', title: 'Executive Briefing', desc: 'Step into an appointed role with starting cash, capacity, and opening dilemma.', bg: 'bg-blue-500' },
-    { step: '02', title: 'Observe Living Floor', desc: 'Watch conveyors ship inventory and trucks burn fuel & wear parts in real time.', bg: 'bg-purple-500' },
-    { step: '03', title: 'Intervene & Adapt', desc: 'Open Management, Contracts, or Office desks to scale capacity or preserve liquidity.', bg: 'bg-emerald-500' },
-    { step: '04', title: 'Financial Audit', desc: 'Review Profit, Closing Cash, Penalties & Utilization, then replay a new strategy.', bg: 'bg-orange-500' },
+    { step: 'STAGE 01', title: 'Executive Briefing', desc: 'Role assignment, starting cash balance, and opening strategic trade-off.' },
+    { step: 'STAGE 02', title: 'Observe Living Floor', desc: 'Conveyors ship finished stock and fleet burns fuel & part life in real time.' },
+    { step: 'STAGE 03', title: 'Intervene & Adapt', desc: 'Accept/decline offers, service parts, and invest CapEx ahead of peaks.' },
+    { step: 'STAGE 04', title: 'Financial Audit', desc: 'Inspect Closing Cash, Penalties, Utilization & replay alternative paths.' },
   ];
 
   return (
-    <SheetFrame id="page-3" pageNumber="03" pillText="HOW IT WORKS & PACING" pillColor="bg-emerald-100 text-emerald-700">
+    <A4Folio id="page-3" folioNumber="03" sectionTag="METHODOLOGY · CADENCE & ACCOUNTABILITY">
       <div className="space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">How It Works &amp; Cadence</h2>
-          <div className="w-12 h-1 rounded-full bg-emerald-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
-            Every run follows a tight four-stage executive loop—pairing 40% Decision-Stop onboarding with 60% continuous live operational execution.
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">How It Works &amp; Operating Cadence</h2>
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
+            Bridges 40% Decision-Stop structured onboarding with 60% live continuous operational pressure across a four-stage executive loop.
           </p>
         </div>
 
-        {/* 4-Step Operator Journey */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        {/* 4-Stage Horizontal Journey Table */}
+        <div className="grid grid-cols-4 divide-x divide-atelier-stone border-y border-atelier-stone bg-white py-3.5">
           {journey.map(j => (
-            <div key={j.step} className="brochure-card p-3.5 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black text-white ${j.bg}`}>{j.step}</span>
-              </div>
-              <div className="text-xs font-extrabold text-merfy-navy">{j.title}</div>
-              <p className="text-[10.5px] text-merfy-slate leading-relaxed">{j.desc}</p>
+            <div key={j.step} className="px-3 space-y-1">
+              <div className="font-mono text-[9.5px] font-bold text-atelier-gold">{j.step}</div>
+              <div className="text-xs font-extrabold text-atelier-forest">{j.title}</div>
+              <p className="text-[10.5px] text-atelier-muted leading-snug">{j.desc}</p>
             </div>
           ))}
         </div>
 
-        {/* 40% / 60% Pill Headers */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-full bg-emerald-500 text-white px-6 py-3 flex items-baseline space-x-3 shadow-sm">
-            <span className="text-2xl font-black">40%</span>
-            <span className="text-xs font-bold">Decision-Stop Guided Runs</span>
-          </div>
-          <div className="rounded-full bg-[#FF6B1A] text-white px-6 py-3 flex items-baseline space-x-3 shadow-sm">
-            <span className="text-2xl font-black">60%</span>
-            <span className="text-xs font-bold">Continuous Real-Time Floors</span>
-          </div>
-        </div>
-
-        {/* 2 Detailed Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="brochure-card p-5 border-t-4 border-t-emerald-500 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-merfy-navy">Guided Onboarding</h3>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Scenarios #1 &amp; #4</span>
+        {/* 40% / 60% Split Banners & Open Comparison Columns */}
+        <div className="border border-atelier-stone bg-white">
+          <div className="grid grid-cols-2 divide-x divide-atelier-stone">
+            <div className="bg-atelier-moss text-atelier-cream px-5 py-3 flex items-baseline justify-between">
+              <span className="font-serif text-2xl font-bold text-atelier-gold">40%</span>
+              <span className="text-xs font-bold tracking-wide">Decision-Stop Guided</span>
             </div>
+            <div className="bg-atelier-forest text-atelier-cream px-5 py-3 flex items-baseline justify-between">
+              <span className="font-serif text-2xl font-bold text-atelier-gold">60%</span>
+              <span className="text-xs font-bold tracking-wide">Continuous Real-Time</span>
+            </div>
+          </div>
 
-            <div className="space-y-2">
-              <div className="text-[10px] font-extrabold text-emerald-600 uppercase">DECISION-BY-DECISION PAUSE</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-atelier-stone p-5 gap-6">
+            <div className="space-y-2.5 sm:pr-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] font-bold uppercase text-atelier-moss">Guided Onboarding</span>
+                <span className="font-mono text-[10px] text-atelier-muted">Scenarios #1 &amp; #4</span>
+              </div>
               {[
-                'Simulation halts cleanly at pivotal operational moments',
+                'Clock halts cleanly at pivotal decision checkpoints',
                 'Match truck payloads, fuel pumps, and CapEx step-by-step',
-                'Inspect working capital impact before committing orders',
+                'Inspect working capital consequences before committing orders',
               ].map(t => (
-                <div key={t} className="flex items-start space-x-2 text-xs text-merfy-slate">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                <div key={t} className="flex items-start space-x-2 text-xs text-atelier-muted">
+                  <CheckCircle2 className="w-4 h-4 text-atelier-moss flex-shrink-0 mt-0.5" />
                   <span>{t}</span>
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="brochure-card p-5 border-t-4 border-t-orange-500 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-merfy-navy">Live Continuous Run</h3>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-600">Scenarios #2, #3 &amp; #5</span>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-[10px] font-extrabold text-orange-500 uppercase">REAL-TIME PRESSURE</div>
+            <div className="space-y-2.5 sm:pl-4 pt-4 sm:pt-0">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] font-bold uppercase text-atelier-gold">Live Continuous Execution</span>
+                <span className="font-mono text-[10px] text-atelier-muted">Scenarios #2, #3 &amp; #5</span>
+              </div>
               {[
                 'Conveyor lines, ovens, and trucks run even if you hesitate',
-                'Inaction turns into inventory pile-ups or missed deadlines',
-                'Emergency repairs & urgent spot offers arrive mid-shift',
+                'Inaction produces inventory backlogs or missed client windows',
+                'Emergency servicing & urgent spot contracts arrive mid-shift',
               ].map(t => (
-                <div key={t} className="flex items-start space-x-2 text-xs text-merfy-slate">
-                  <CheckCircle2 className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
+                <div key={t} className="flex items-start space-x-2 text-xs text-atelier-muted">
+                  <CheckCircle2 className="w-4 h-4 text-atelier-gold flex-shrink-0 mt-0.5" />
                   <span>{t}</span>
                 </div>
               ))}
             </div>
+          </div>
 
-            <div className="rounded-xl bg-orange-50 border border-orange-200/70 p-3 text-xs text-merfy-navy font-medium leading-relaxed">
-              Every rupee spent on equipment, fuel, upkeep, or late penalties comes from the exact same operating cash.
-            </div>
+          <div className="border-t border-atelier-stone bg-atelier-parchment/60 px-5 py-2.5 text-[11px] text-atelier-forest font-semibold text-center">
+            Every rupee spent on equipment, fuel, preventive maintenance, or late penalties draws from the exact same cash pool.
           </div>
         </div>
 
-        {/* Operational Queue + Completion Ring */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-          <div className="sm:col-span-8 brochure-card p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold text-merfy-navy">Active Operational Queue</span>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Day 3 · Live Clock</span>
+        {/* Bottom Ledger: Active Operational Queue + Completion Gauge */}
+        <div className="grid grid-cols-12 border border-atelier-stone bg-white divide-x divide-atelier-stone items-center">
+          <div className="col-span-8 p-4 space-y-2">
+            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5">
+              <span className="font-mono text-[10px] font-bold uppercase text-atelier-forest">Active Shift Queue</span>
+              <span className="font-mono text-[10px] text-atelier-moss">DAY 3 · LIVE CLOCK</span>
             </div>
             {[
-              { title: 'Evaluate 5,000-bottle @ ₹12 Anchor Order vs. ₹20k Line #2', tag: 'Management Desk', done: true },
-              { title: 'Approve Urgent 450-cake Festival Rush Batch (Oven #2)', tag: 'Central Kitchen', done: true },
-              { title: 'Refuel 12 t Truck (Diesel ₹92/L) & Service Engine Wear', tag: 'Depot Garage · Due Soon', done: false },
+              { t: 'Evaluate 5,000-bottle @ ₹12 Anchor vs. ₹20k Line #2', s: 'Cleared', done: true },
+              { t: 'Approve 450-cake Festival Rush Batch (Oven #2)', s: 'Cleared', done: true },
+              { t: 'Refuel 12 t Truck & Service Engine Wear', s: 'Due Soon', done: false },
             ].map(item => (
-              <div key={item.title} className="flex items-center space-x-3 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${item.done ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300'}`}>
-                  {item.done && <Check className="w-3 h-3" />}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-merfy-navy">{item.title}</div>
-                  <div className="text-[10px] text-slate-400">{item.tag}</div>
-                </div>
+              <div key={item.t} className="flex items-center justify-between py-1 text-[11px]">
+                <span className="flex items-center space-x-2 text-atelier-forest font-medium">
+                  <Check className={`w-3.5 h-3.5 ${item.done ? 'text-atelier-moss' : 'text-atelier-stone'}`} />
+                  <span>{item.t}</span>
+                </span>
+                <span className="font-mono text-[9.5px] text-atelier-muted">{item.s}</span>
               </div>
             ))}
           </div>
 
-          <div className="sm:col-span-4 brochure-card p-4 flex flex-col items-center justify-center text-center space-y-2">
-            <span className="text-xs font-extrabold text-merfy-navy">Contract Completion</span>
-            <svg viewBox="0 0 100 100" className="w-24 h-24">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="#E2E8F0" strokeWidth="9" />
+          <div className="col-span-4 p-4 flex flex-col items-center justify-center text-center">
+            <svg viewBox="0 0 100 100" className="w-20 h-20">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#E2D9C8" strokeWidth="8" />
               <circle
                 cx="50"
                 cy="50"
                 r="38"
                 fill="none"
-                stroke="#10B981"
-                strokeWidth="9"
+                stroke="#143628"
+                strokeWidth="8"
                 strokeDasharray="190 240"
                 strokeLinecap="round"
                 transform="rotate(-90 50 50)"
               />
-              <text x="50" y="54" textAnchor="middle" fontSize="14" fontWeight="800" fill="#161F3D">
-                4 of 5
-              </text>
+              <text x="50" y="54" textAnchor="middle" fontSize="14" fontWeight="800" fill="#143628">4 of 5</text>
             </svg>
-            <span className="text-[10px] text-slate-400 font-medium">deadlines cleared</span>
+            <span className="font-mono text-[9px] uppercase tracking-wider text-atelier-muted mt-1">
+              Deadlines Cleared
+            </span>
           </div>
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 04 — LIVING WORLDS & 5 LIVE SCENARIOS
+// FOLIO 04 — TWO VISUAL WORLDS & FIVE SCENARIOS
 // ==========================================
-export const BrochurePage04: React.FC = () => {
+export const Folio04WorldsAndScenarios: React.FC = () => {
   const scenarios = [
     {
       num: '#1',
       company: 'Apex Craft Beverages',
       title: 'The Bottling Factory Dilemma',
       diff: 'Easy · Decision-Stop',
-      cash: '₹80,000',
-      horizon: '7 Days',
-      cap: '800 b/day → +Line #2 (₹20k)',
-      dilemma: '5,000-bottle order @ ₹12 due Day 5. Invest ₹20k early or stay cash-heavy for Day 1–3 offers.',
-      color: 'border-l-blue-500',
-      badge: 'bg-blue-50 text-blue-600',
+      cash: '₹80,000 · 7 Days',
+      cap: '800 b/d → +Line #2 (₹20k)',
+      dilemma: '5,000-bottle @ ₹12 order due Day 5. Invest ₹20k CapEx early or preserve liquidity for Day 1–3 spot offers.',
     },
     {
       num: '#2',
       company: 'Apex Craft Beverages',
       title: 'Tight Capital & Fast Run',
-      diff: 'Hard · Live Continuous',
-      cash: '₹40,000',
-      horizon: '5 Days',
-      cap: '800 b/day → +Line #2 (₹28k)',
+      diff: 'Hard · Continuous',
+      cash: '₹40,000 · 5 Days',
+      cap: '800 b/d → +Line #2 (₹28k)',
       dilemma: 'Half the starting cash over 5 days with a 3,500-bottle @ ₹14 deadline due Day 4.',
-      color: 'border-l-rose-500',
-      badge: 'bg-rose-50 text-rose-600',
     },
     {
       num: '#3',
       company: 'Sweet Crumb Bakery',
       title: 'The Festival Rush',
-      diff: 'Medium · Live Continuous',
-      cash: '₹30,000',
-      horizon: '6 Days',
-      cap: '120 cakes/day · Ovens ₹6k / ₹14k',
-      dilemma: 'Three festival cake orders hit Days 1–3. Time multi-day oven installations before deadlines slip.',
-      color: 'border-l-orange-500',
-      badge: 'bg-orange-50 text-orange-600',
+      diff: 'Medium · Continuous',
+      cash: '₹30,000 · 6 Days',
+      cap: '120 cakes/d · Ovens ₹6k/₹14k',
+      dilemma: 'Three festival cake contracts hit across Days 1–3. Time multi-day oven installations early enough to deliver.',
     },
     {
       num: '#4',
-      company: 'Sahyadri Freight · Pune Depot',
+      company: 'Sahyadri Freight · Pune',
       title: 'First Week at the Depot',
       diff: 'Easy · Decision-Stop',
-      cash: '₹80,000',
-      horizon: '7 Days',
+      cash: '₹80,000 · 7 Days',
       cap: '2 Trucks (8t + 12t) · Diesel ₹92/L',
-      dilemma: 'Match payloads to contracts, pay fuel at the pump, service worn parts, and clear office bills.',
-      color: 'border-l-emerald-500',
-      badge: 'bg-emerald-50 text-emerald-700',
+      dilemma: 'Match truck payloads to orders, buy diesel/AdBlue at pump, service worn parts, and clear office bills.',
     },
     {
       num: '#5',
-      company: 'Sahyadri Freight · Pune Depot',
+      company: 'Sahyadri Freight · Pune',
       title: 'The Monsoon Dispatch',
-      diff: 'Medium · Live Continuous',
-      cash: '₹45,000',
-      horizon: '7 Days',
-      cap: '2 Partly Worn Trucks · 24h Buy Lead',
-      dilemma: 'Tight ₹45,000 capital with worn fleet and live clock. Fuel, repairs & bills fight for cash.',
-      color: 'border-l-purple-500',
-      badge: 'bg-purple-50 text-purple-600',
+      diff: 'Medium · Continuous',
+      cash: '₹45,000 · 7 Days',
+      cap: '2 Partly Worn Trucks · 24h Buy',
+      dilemma: 'Tight ₹45,000 working capital with partially worn fleet and live clock. Fuel, repairs & compliance fight for cash.',
     },
   ];
 
   return (
-    <SheetFrame id="page-4" pageNumber="04" pillText="SIMULATION WORLDS" pillColor="bg-purple-100 text-purple-600">
+    <A4Folio id="page-4" folioNumber="04" sectionTag="LIVING WORLDS & SCENARIO DIRECTORY">
       <div className="space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">Two Visual Worlds, Five Scenarios</h2>
-          <div className="w-12 h-1 rounded-full bg-purple-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
-            Compresses 5–7 simulated operating days into focused 5–10 minute executive runs across Manufacturing Floors and a 2.5D Logistics Depot.
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">Two Visual Worlds, Five Scenarios</h2>
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
+            Compresses 5–7 simulated operating days into focused 5–10 minute executive runs across animated Manufacturing Floors and a 2.5D Freight Depot.
           </p>
         </div>
 
-        {/* Dual World Visual Mockup Windows (Ready for live website screenshots) */}
+        {/* Dual Architectural World Diagrams (Flat Bordered Frames) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* World 1: SVG Manufacturing Floor */}
-          <div className="brochure-card p-3.5 space-y-2.5 bg-white/95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <div className="flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full bg-rose-400" />
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              </div>
-              <span className="text-[10px] font-bold text-slate-500">World 01 · SVG Manufacturing Floor</span>
-              <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-600">Beverages &amp; Bakery</span>
+          <div className="border border-atelier-stone bg-white p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5 font-mono text-[9.5px] text-atelier-forest">
+              <span className="font-bold flex items-center gap-1.5">
+                <Factory className="w-3.5 h-3.5 text-atelier-gold" /> WORLD 01 · SVG MANUFACTURING
+              </span>
+              <span className="text-atelier-muted">Beverages &amp; Bakery</span>
             </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="font-extrabold text-merfy-navy flex items-center space-x-1.5">
-                  <Factory className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Conveyor · Line #1 + Expansion Bay</span>
-                </span>
-                <span className="font-mono font-bold text-emerald-600">800 b/day</span>
-              </div>
-              {/* Stylized Floor Flow Diagram */}
-              <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-bold">
-                <div className="rounded-lg bg-white border border-blue-200 p-2 text-blue-600">Syrup &amp; PET Mix</div>
-                <div className="rounded-lg bg-white border border-indigo-200 p-2 text-indigo-600">Bottling Line</div>
-                <div className="rounded-lg bg-white border border-purple-200 p-2 text-purple-600">QA Scanner</div>
-                <div className="rounded-lg bg-white border border-emerald-200 p-2 text-emerald-600">Finished Crate Bay</div>
-              </div>
-              <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1">
-                <span>Overtime Slope: +25% cost</span>
-                <span className="text-orange-600 font-bold">Day 3 · Buffer: 650 units</span>
-              </div>
+            <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[9px] font-bold">
+              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-forest">Syrup &amp; Mix</div>
+              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-moss">Bottling Line</div>
+              <div className="bg-atelier-cream border border-atelier-gold/50 py-2 px-1 text-atelier-gold">QA Scanner</div>
+              <div className="bg-atelier-forest text-atelier-cream py-2 px-1">Finished Bay</div>
+            </div>
+            <div className="flex justify-between font-mono text-[9px] text-atelier-muted">
+              <span>Overtime Slope: +25% cost</span>
+              <span className="text-atelier-forest font-bold">800 b/day Base</span>
             </div>
           </div>
 
-          {/* World 2: 2.5D Isometric Logistics Depot */}
-          <div className="brochure-card p-3.5 space-y-2.5 bg-white/95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <div className="flex items-center space-x-1">
-                <span className="w-2 h-2 rounded-full bg-rose-400" />
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              </div>
-              <span className="text-[10px] font-bold text-slate-500">World 02 · 2.5D Freight Depot</span>
-              <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">Sahyadri Pune</span>
+          <div className="border border-atelier-stone bg-white p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5 font-mono text-[9.5px] text-atelier-forest">
+              <span className="font-bold flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-atelier-gold" /> WORLD 02 · 2.5D FREIGHT DEPOT
+              </span>
+              <span className="text-atelier-muted">Sahyadri Pune</span>
             </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-[10px]">
-                <span className="font-extrabold text-merfy-navy flex items-center space-x-1.5">
-                  <Truck className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Depot Yard · Garage, Pump &amp; Office</span>
-                </span>
-                <span className="font-mono font-bold text-amber-600">8 t + 12 t Fleet</span>
-              </div>
-              <div className="grid grid-cols-4 gap-1.5 text-center text-[9px] font-bold">
-                <div className="rounded-lg bg-white border border-emerald-200 p-2 text-emerald-700">Dispatch Bay</div>
-                <div className="rounded-lg bg-white border border-amber-200 p-2 text-amber-700">Diesel &amp; AdBlue</div>
-                <div className="rounded-lg bg-white border border-rose-200 p-2 text-rose-600">Wear Garage</div>
-                <div className="rounded-lg bg-white border border-indigo-200 p-2 text-indigo-600">Compliance Desk</div>
-              </div>
-              <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1">
-                <span>Diesel ₹92/L · AdBlue</span>
-                <span className="text-rose-600 font-bold">Preventive Service Active</span>
-              </div>
+            <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[9px] font-bold">
+              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-forest">Dispatch Yard</div>
+              <div className="bg-atelier-cream border border-atelier-gold/50 py-2 px-1 text-atelier-gold">Diesel Pump</div>
+              <div className="bg-atelier-cream border border-[#9F3A32]/30 py-2 px-1 text-[#9F3A32]">Wear Garage</div>
+              <div className="bg-atelier-moss text-atelier-cream py-2 px-1">Office Desk</div>
+            </div>
+            <div className="flex justify-between font-mono text-[9px] text-atelier-muted">
+              <span>Diesel ₹92/L · AdBlue</span>
+              <span className="text-atelier-moss font-bold">8 t + 12 t Fleet</span>
             </div>
           </div>
         </div>
 
-        {/* 5 Live Playable Scenarios List */}
-        <div className="space-y-2.5">
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-purple-600">
-            FIVE PLAYABLE SCENARIOS · CONFIGURED FROM SHARED ENGINE
+        {/* Clean Architectural Scenarios Directory Table */}
+        <div className="border border-atelier-stone bg-white overflow-hidden">
+          <div className="bg-atelier-parchment px-4 py-2 border-b border-atelier-stone font-mono text-[9.5px] font-bold uppercase tracking-wider text-atelier-forest">
+            Five Playable Scenarios · Configured From Shared Deterministic Engine
           </div>
-          <div className="space-y-2">
-            {scenarios.map(sc => (
-              <div key={sc.num} className={`brochure-card p-3 border-l-4 ${sc.color} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5`}>
-                <div className="space-y-0.5 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-black text-indigo-600">{sc.num}</span>
-                    <span className="text-xs font-extrabold text-merfy-navy">{sc.title}</span>
-                    <span className="text-[10px] font-semibold text-slate-400">· {sc.company}</span>
-                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${sc.badge}`}>{sc.diff}</span>
-                  </div>
-                  <p className="text-[11px] text-merfy-slate leading-snug">{sc.dilemma}</p>
-                </div>
-
-                <div className="flex sm:flex-col items-center sm:items-end justify-between text-right flex-shrink-0 gap-2 sm:gap-0.5 text-[10px]">
-                  <span className="font-mono font-bold text-emerald-600 flex items-center gap-1">
-                    <Wallet className="w-3 h-3" /> {sc.cash} · {sc.horizon}
-                  </span>
-                  <span className="text-slate-400 font-medium">{sc.cap}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <table className="w-full text-left text-[11px]">
+            <thead className="border-b border-atelier-stone bg-atelier-cream font-mono text-[9px] uppercase text-atelier-muted">
+              <tr>
+                <th className="py-2 px-3">#</th>
+                <th className="py-2 px-3">Scenario &amp; Setting</th>
+                <th className="py-2 px-3">Mode</th>
+                <th className="py-2 px-3">Cash / Capacity</th>
+                <th className="py-2 px-3">Core Trade-Off</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-atelier-stone/80">
+              {scenarios.map(sc => (
+                <tr key={sc.num}>
+                  <td className="py-2.5 px-3 font-mono font-bold text-atelier-gold align-top">{sc.num}</td>
+                  <td className="py-2.5 px-3 align-top">
+                    <div className="font-bold text-atelier-forest">{sc.title}</div>
+                    <div className="text-[9.5px] text-atelier-muted">{sc.company}</div>
+                  </td>
+                  <td className="py-2.5 px-3 font-mono text-[9.5px] text-atelier-moss align-top whitespace-nowrap">{sc.diff}</td>
+                  <td className="py-2.5 px-3 font-mono text-[9.5px] text-atelier-forest align-top whitespace-nowrap">
+                    <div>{sc.cash}</div>
+                    <div className="text-atelier-muted">{sc.cap}</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-[10.5px] text-atelier-muted leading-snug align-top">{sc.dilemma}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 05 — CONTRACTS & WHO IT'S FOR
+// FOLIO 05 — CONTRACTS DESK & WHO IT'S FOR
 // ==========================================
-export const BrochurePage05: React.FC = () => {
+export const Folio05ContractsAndAudience: React.FC = () => {
   const listings = [
     { code: 'G', title: 'Global Supermarket Corp', sub: '5,000 bottles · ₹12/unit · Due Day 5', active: true },
     { code: 'M', title: 'Metro Retailers Inc.', sub: '3,200 bottles · ₹16/unit · Urgent Spot', active: false },
@@ -785,369 +629,282 @@ export const BrochurePage05: React.FC = () => {
     {
       title: 'Individual Students',
       sub: 'Zero coding required',
-      icon: GraduationCap,
-      bg: 'bg-blue-500',
-      accent: 'border-t-blue-500',
       points: [
         'Experience real cash & capacity trade-offs vs. textbook definitions',
-        'Test aggressive CapEx vs. capital-lean strategies on live P&L',
-        'Build a verifiable record of operational judgment',
+        'Test CapEx expansion vs. capital-lean strategies directly on P&L',
+        'Build a verifiable, repeatable record of operational judgment',
       ],
     },
     {
       title: 'Colleges & Institutions',
       sub: 'Cohort & employability ready',
-      icon: Building2,
-      bg: 'bg-emerald-500',
-      accent: 'border-t-emerald-500',
       points: [
         'Complement technical profiles with practical management evidence',
-        'Run identical 5–10 min scenarios across batches with zero setup',
-        'Foundation for instructor analytics & skill heatmaps',
+        'Run identical 5–10 minute cohort exercises with zero setup friction',
+        'Enable structured faculty debriefs & competency comparisons',
       ],
     },
     {
       title: 'Curriculum Teams',
       sub: 'Data-driven authoring',
-      icon: Layers,
-      bg: 'bg-purple-500',
-      accent: 'border-t-purple-500',
       points: [
-        'Define constraints, prices, and events via structured JSON',
-        'Separate scenario authoring from simulation engine source code',
-        'Extend easily into new retail, SaaS, or finance templates',
+        'Define constraints, prices, and events via structured configuration',
+        'Decouple scenario storytelling from core engine source code',
+        'Extend into retail, SaaS, treasury, or hospitality domains',
       ],
     },
   ];
 
   return (
-    <SheetFrame id="page-5" pageNumber="05" pillText="CONTRACTS & STAKEHOLDERS" pillColor="bg-pink-100 text-pink-600">
+    <A4Folio id="page-5" folioNumber="05" sectionTag="COMMERCIAL DESK & STAKEHOLDERS">
       <div className="space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">Contracts &amp; Who It&apos;s For</h2>
-          <div className="w-12 h-1 rounded-full bg-pink-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
-            Wholesale commitments and sudden market disruptions meet inside one decision desk—giving learners, institutions, and faculty a shared operational sandbox.
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">Contracts Desk &amp; Who It&apos;s For</h2>
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
+            Wholesale contract selection and disruption management happen inside one live ledger—built simultaneously for learners, institutions, and educators.
           </p>
         </div>
 
-        {/* 2-Pane Contract Desk Mockup */}
-        <div className="brochure-card p-3 sm:p-4 space-y-3 bg-white/95">
-          <div className="flex flex-wrap gap-1.5 border-b border-slate-100 pb-2 text-[9px] font-semibold text-slate-500">
-            {['Status', 'Deadline', 'Unit Margin', 'Capacity Fit', 'Spot Orders', 'All Contracts'].map(f => (
-              <span key={f} className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200">{f}</span>
+        {/* Flat 2-Pane Contract Desk Architectural Frame */}
+        <div className="border border-atelier-stone bg-white">
+          <div className="flex flex-wrap gap-2 border-b border-atelier-stone bg-atelier-parchment/60 px-4 py-2 font-mono text-[9.5px] text-atelier-muted">
+            <span className="font-bold text-atelier-forest flex items-center gap-1"><Search className="w-3 h-3" /> ORDER BOOK:</span>
+            {['Status', 'Deadline', 'Margin', 'Capacity Fit', 'Spot Tenders'].map(f => (
+              <span key={f} className="px-2 py-0.5 bg-white border border-atelier-stone">{f}</span>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-5 space-y-2">
-              <div className="flex items-center space-x-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-400">
-                <Search className="w-3 h-3" />
-                <span>Filter incoming orders...</span>
-              </div>
+          <div className="grid grid-cols-12 divide-x divide-atelier-stone">
+            <div className="col-span-5 divide-y divide-atelier-stone/70">
               {listings.map(l => (
                 <div
                   key={l.title}
-                  className={`p-2 rounded-xl border flex items-start space-x-2.5 ${
-                    l.active ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-100'
-                  }`}
+                  className={`p-3 flex items-start space-x-2.5 ${l.active ? 'bg-atelier-parchment/70 border-l-2 border-l-atelier-forest' : ''}`}
                 >
-                  <div className="w-6 h-6 rounded-md bg-slate-100 text-merfy-navy font-black text-[10px] flex items-center justify-center flex-shrink-0">
+                  <div className="w-6 h-6 bg-atelier-forest text-atelier-gold font-serif font-bold text-xs flex items-center justify-center flex-shrink-0">
                     {l.code}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold text-merfy-navy truncate">{l.title}</div>
-                    <div className="text-[9px] text-slate-500 truncate">{l.sub}</div>
+                    <div className="text-[11px] font-extrabold text-atelier-forest truncate">{l.title}</div>
+                    <div className="text-[9.5px] text-atelier-muted truncate">{l.sub}</div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="sm:col-span-7 border border-slate-100 rounded-2xl p-4 space-y-3 bg-slate-50/40">
+            <div className="col-span-7 p-4 space-y-3 bg-atelier-cream/40">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[10px] font-bold text-slate-400">Global Supermarket Corp</div>
-                  <h3 className="text-base font-extrabold text-merfy-navy">Anchor Wholesale Contract</h3>
-                  <div className="flex flex-wrap gap-1.5 mt-1.5 text-[9px] font-bold">
-                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">5,000 Units</span>
-                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">Due Day 5</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">₹60,000 Value</span>
-                  </div>
+                  <div className="font-mono text-[9.5px] text-atelier-muted">Global Supermarket Corp</div>
+                  <h3 className="font-serif text-lg font-semibold text-atelier-forest">Anchor Wholesale Contract</h3>
                 </div>
-                <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold">Accept Order</span>
+                <span className="px-3 py-1 bg-atelier-forest text-atelier-gold font-mono text-[10px] font-bold">
+                  Accept Order
+                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[10px] bg-white rounded-xl p-3 border border-slate-100">
+              <div className="grid grid-cols-2 gap-3 border-y border-atelier-stone py-2.5 text-[10.5px]">
                 <div>
-                  <div className="text-slate-400">SELLING PRICE</div>
-                  <div className="font-bold text-merfy-navy">₹12.00 / bottle</div>
+                  <span className="font-mono text-[9px] text-atelier-muted block">SELLING PRICE</span>
+                  <span className="font-bold text-atelier-forest">₹12.00 / bottle (5,000 u)</span>
                 </div>
                 <div>
-                  <div className="text-slate-400">REQUIRED OUTPUT</div>
-                  <div className="font-bold text-merfy-navy">1,000 b/day pace</div>
+                  <span className="font-mono text-[9px] text-atelier-muted block">REQUIRED PACE</span>
+                  <span className="font-bold text-atelier-forest">1,000 b/day (Due Day 5)</span>
                 </div>
                 <div>
-                  <div className="text-slate-400">BASELINE CAPACITY</div>
-                  <div className="font-bold text-merfy-navy">800 b/day (1 Line)</div>
+                  <span className="font-mono text-[9px] text-atelier-muted block">BASELINE CAPACITY</span>
+                  <span className="font-bold text-atelier-forest">800 b/day (Line #1)</span>
                 </div>
                 <div>
-                  <div className="text-slate-400">EXPANSION OPTION</div>
-                  <div className="font-bold text-orange-600">+₹20k CapEx (+200/d)</div>
+                  <span className="font-mono text-[9px] text-atelier-muted block">EXPANSION OPTION</span>
+                  <span className="font-bold text-atelier-gold">+₹20,000 CapEx (+200 b/d)</span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 text-[9px] font-semibold">
-                {['capacity-gap-350', 'capex-timing', 'overtime-slope', 'late-penalty'].map(tag => (
-                  <span key={tag} className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">{tag}</span>
-                ))}
+              <div className="font-mono text-[9.5px] text-atelier-muted">
+                Risk Tags: capacity-gap-350 · capex-timing · overtime-slope · late-penalty
               </div>
             </div>
           </div>
         </div>
 
-        {/* Who It's For Section */}
+        {/* Who It's For (Open 3-Column Divider Grid, Zero Carding) */}
         <div className="space-y-2.5">
-          <div className="text-[11px] font-extrabold uppercase tracking-wider text-pink-600">
-            WHO IT&apos;S FOR · LEARNERS, INSTITUTIONS &amp; CREATORS
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-atelier-gold">
+            Who It&apos;s For · Learners, Institutions &amp; Creators
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            {audiences.map(aud => {
-              const Icon = aud.icon;
-              return (
-                <div key={aud.title} className={`brochure-card p-4 border-t-4 ${aud.accent} space-y-2.5`}>
-                  <div className="flex items-center space-x-2.5">
-                    <div className={`w-9 h-9 rounded-xl ${aud.bg} text-white flex items-center justify-center flex-shrink-0`}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-extrabold text-merfy-navy">{aud.title}</div>
-                      <div className="text-[10px] font-semibold text-slate-400">{aud.sub}</div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    {aud.points.map(pt => (
-                      <div key={pt} className="flex items-start space-x-1.5 text-[11px] text-merfy-slate leading-snug">
-                        <Check className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
-                        <span>{pt}</span>
-                      </div>
-                    ))}
-                  </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-atelier-stone border-t border-atelier-stone pt-3">
+            {audiences.map((aud, idx) => (
+              <div key={aud.title} className={`py-2 sm:py-0 ${idx > 0 ? 'sm:pl-4' : ''} ${idx < 2 ? 'sm:pr-4' : ''} space-y-2`}>
+                <div>
+                  <h4 className="font-serif text-lg font-semibold text-atelier-forest">{aud.title}</h4>
+                  <div className="font-mono text-[9.5px] uppercase text-atelier-gold font-semibold">{aud.sub}</div>
                 </div>
-              );
-            })}
+                <ul className="space-y-1.5">
+                  {aud.points.map(pt => (
+                    <li key={pt} className="flex items-start space-x-1.5 text-[10.5px] text-atelier-muted leading-snug">
+                      <Check className="w-3.5 h-3.5 text-atelier-moss flex-shrink-0 mt-0.5" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-r from-[#EC2F7A] to-[#D946EF] text-white py-3 px-6 text-center text-xs font-extrabold shadow-sm">
-          From opening dilemma to verified decision portfolio, all in one living platform.
+        <div className="bg-atelier-forest text-atelier-cream px-5 py-2.5 text-center font-serif text-sm font-semibold text-atelier-gold border-t-2 border-atelier-gold">
+          From opening dilemma to audited P&amp;L performance, unified inside one platform.
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 06 — EXECUTIVE SCORE (NO SPIDER WEB!) & ANALYTICS
+// FOLIO 06 — EXECUTIVE SCORE (NO SPIDER WEB!) & COHORT BENCHMARKS
 // ==========================================
-export const BrochurePage06: React.FC = () => {
+export const Folio06ScoreAndAnalytics: React.FC = () => {
   const scores = [
-    { letter: 'C', short: 'Capital', title: 'Capital Discipline', desc: 'Working capital stewardship & CapEx timing.', val: 86, bg: 'bg-indigo-500', bar: 'bg-indigo-500', hex: '#6366F1', text: 'text-indigo-600' },
-    { letter: 'F', short: 'Fulfill', title: 'Contract Fulfillment', desc: 'On-time delivery against wholesale deadlines.', val: 95, bg: 'bg-emerald-500', bar: 'bg-emerald-500', hex: '#10B981', text: 'text-emerald-600' },
-    { letter: 'E', short: 'Efficiency', title: 'Floor Efficiency', desc: 'Machine utilization & preventive servicing.', val: 88, bg: 'bg-purple-500', bar: 'bg-purple-500', hex: '#8B5CF6', text: 'text-purple-600' },
-    { letter: 'S', short: 'Buffering', title: 'Supply Buffering', desc: 'Zero-stockout material & diesel management.', val: 89, bg: 'bg-orange-500', bar: 'bg-orange-500', hex: '#F97316', text: 'text-orange-500' },
-    { letter: 'R', short: 'Resilience', title: 'Risk Resilience', desc: 'Response to price spikes & sudden breakdowns.', val: 82, bg: 'bg-pink-500', bar: 'bg-pink-500', hex: '#EC4899', text: 'text-pink-600' },
+    { letter: 'C', short: 'Capital', title: 'Capital Discipline', val: 86, bar: 'bg-atelier-forest' },
+    { letter: 'F', short: 'Fulfill', title: 'Contract Fulfillment', val: 95, bar: 'bg-atelier-moss' },
+    { letter: 'E', short: 'Efficiency', title: 'Floor Efficiency', val: 88, bar: 'bg-atelier-gold' },
+    { letter: 'S', short: 'Buffering', title: 'Supply Buffering', val: 89, bar: 'bg-atelier-sage' },
+    { letter: 'R', short: 'Resilience', title: 'Risk Resilience', val: 82, bar: 'bg-[#7A5D28]' },
   ];
 
   const rows = [
-    { name: 'Arjun Mehta', scenario: 'Apex Beverages', profit: '+₹34,200', score: '98.0' },
-    { name: 'Sophia Chen', scenario: 'Sahyadri Freight', profit: '+₹31,500', score: '95.2' },
-    { name: 'Rohan Sharma', scenario: 'Sweet Crumb', profit: '+₹28,900', score: '92.4' },
+    { rank: '01', name: 'Arjun Mehta', scenario: 'Apex Craft Beverages', profit: '+₹34,200', score: '98.0' },
+    { rank: '02', name: 'Sophia Chen', scenario: 'Sahyadri Freight · Pune', profit: '+₹31,500', score: '95.2' },
+    { rank: '03', name: 'Rohan Sharma', scenario: 'Sweet Crumb Bakery', profit: '+₹28,900', score: '92.4' },
   ];
 
   return (
-    <SheetFrame id="page-6" pageNumber="06" pillText="POST-RUN AUDIT & SCORING" pillColor="bg-orange-100 text-orange-600">
+    <A4Folio id="page-6" folioNumber="06" sectionTag="POST-RUN AUDIT & COHORT BENCHMARKS">
       <div className="space-y-5">
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">Executive Score &amp; Audits</h2>
-          <div className="w-12 h-1 rounded-full bg-orange-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
-            Hidden during active play so learners focus on running the company—then revealed at completion across five measurable pillars and cohort leaderboards.
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">Executive Score &amp; Audits</h2>
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
+            Hidden during active play so learners focus on real management—then revealed at completion across five measurable dimensions and cohort standings.
           </p>
         </div>
 
-        {/* Clean 5-Column Benchmark Chart (Zero Spider Web!) + 5 Score Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-          <div className="md:col-span-6 brochure-card p-5 flex flex-col justify-between">
-            <div className="flex items-start justify-between">
+        {/* Clean Bar Chart + 5-Row Dimension Table (Zero Spider Web!) */}
+        <div className="grid grid-cols-12 border border-atelier-stone bg-white divide-x divide-atelier-stone">
+          {/* Left Column Benchmark Bars */}
+          <div className="col-span-6 p-4 flex flex-col justify-between">
+            <div className="flex items-start justify-between border-b border-atelier-stone pb-2">
               <div>
-                <h3 className="text-sm font-extrabold text-merfy-navy">Competency Benchmark</h3>
-                <p className="text-[11px] text-merfy-slate">Post-run pillar breakdown (/100)</p>
+                <div className="text-xs font-extrabold text-atelier-forest">Competency Benchmark</div>
+                <div className="text-[10px] text-atelier-muted">Five-pillar executive audit (/100)</div>
               </div>
-              <div className="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-100 text-right">
-                <div className="text-xs font-black text-indigo-600">88 / 100</div>
-                <div className="text-[9px] font-bold text-slate-400">Grade A</div>
-              </div>
-            </div>
-
-            {/* Clean Vertical Bar Chart with Reference Rules */}
-            <div className="my-4 pt-4 pb-2 px-2 relative">
-              <div className="h-44 flex items-end justify-between gap-3 border-b border-slate-200 pb-2 relative">
-                {/* Horizontal guide lines */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-2 top-0 flex flex-col justify-between">
-                  {[100, 75, 50, 25].map(pct => (
-                    <div key={pct} className="w-full border-t border-dashed border-slate-200/80 relative">
-                      <span className="absolute -top-2.5 -left-1 text-[8px] font-mono text-slate-400 bg-white pr-1">{pct}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {scores.map(s => (
-                  <div key={s.letter} className="flex-1 flex flex-col items-center justify-end h-full relative z-10 pl-3 sm:pl-0">
-                    <span className={`text-[11px] font-black mb-1 ${s.text}`}>{s.val}</span>
-                    <div
-                      className={`w-full max-w-[34px] rounded-t-xl ${s.bar} shadow-sm`}
-                      style={{ height: `${s.val * 0.85}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between gap-3 pt-2 pl-3 sm:pl-0 text-center">
-                {scores.map(s => (
-                  <div key={s.letter} className="flex-1 text-[9.5px] font-bold text-merfy-slate truncate">
-                    {s.short}
-                  </div>
-                ))}
+              <div className="text-right">
+                <div className="font-mono text-sm font-bold text-atelier-forest">88 / 100</div>
+                <div className="font-mono text-[8.5px] font-bold text-atelier-gold">GRADE A</div>
               </div>
             </div>
 
-            <div className="text-center text-[10px] text-slate-400 font-medium">
-              Audited against identical cohort starting constraints
+            <div className="my-3 pt-3">
+              <div className="h-36 flex items-end justify-between gap-2.5 border-b border-atelier-stone pb-1.5 relative">
+                {scores.map(s => (
+                  <div key={s.letter} className="flex-1 flex flex-col items-center justify-end h-full">
+                    <span className="font-mono text-[10px] font-bold text-atelier-forest mb-1">{s.val}</span>
+                    <div className={`w-full max-w-[30px] ${s.bar}`} style={{ height: `${s.val * 0.84}%` }} />
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between gap-2.5 pt-1.5 text-center font-mono text-[9px] text-atelier-muted">
+                {scores.map(s => (
+                  <div key={s.letter} className="flex-1 truncate">{s.short}</div>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="md:col-span-6 space-y-2 flex flex-col justify-between">
+          {/* Right Flat Dimension Meters */}
+          <div className="col-span-6 divide-y divide-atelier-stone">
             {scores.map(s => (
-              <div key={s.letter} className="brochure-card px-4 py-2.5 flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-full ${s.bg} text-white font-black text-xs flex items-center justify-center flex-shrink-0`}>
-                  {s.letter}
-                </div>
+              <div key={s.letter} className="px-4 py-2.5 flex items-center gap-3">
+                <span className="font-mono text-[10px] font-bold text-atelier-gold w-4">{s.letter}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-extrabold text-merfy-navy">{s.title}</div>
-                  <div className="text-[10px] text-merfy-slate truncate">{s.desc}</div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 mt-1 overflow-hidden">
-                    <div className={`h-full rounded-full ${s.bar}`} style={{ width: `${s.val}%` }} />
+                  <div className="flex items-center justify-between text-[11px] font-bold text-atelier-forest">
+                    <span>{s.title}</span>
+                    <span className="font-mono">{s.val}/100</span>
                   </div>
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <div className={`text-lg font-black leading-none ${s.text}`}>{s.val}</div>
-                  <div className="text-[9px] text-slate-400 font-semibold">/100</div>
+                  <div className="w-full h-1.5 bg-atelier-parchment mt-1 overflow-hidden">
+                    <div className={`h-full ${s.bar}`} style={{ width: `${s.val}%` }} />
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Strongest & Leaderboard Podium Row */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-          <div className="md:col-span-5 flex flex-col justify-between gap-3">
-            <div className="brochure-card p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-600">STRONGEST</span>
-                  <div className="text-xs font-extrabold text-merfy-navy mt-1">Contract Fulfillment</div>
-                </div>
-                <div className="text-2xl font-black text-emerald-500">95</div>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: '95%' }} />
+        {/* Highlights + Cohort Leaderboard Table */}
+        <div className="grid grid-cols-12 border border-atelier-stone bg-white divide-x divide-atelier-stone">
+          <div className="col-span-5 p-4 space-y-3">
+            <div>
+              <div className="font-mono text-[9px] font-bold uppercase text-atelier-moss">Strongest Dimension</div>
+              <div className="flex items-baseline justify-between mt-0.5">
+                <span className="text-xs font-extrabold text-atelier-forest">Contract Fulfillment</span>
+                <span className="font-mono text-base font-bold text-atelier-moss">95</span>
               </div>
             </div>
-
-            <div className="brochure-card p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-orange-50 text-orange-600">NEEDS FOCUS</span>
-                  <div className="text-xs font-extrabold text-merfy-navy mt-1">Risk Resilience</div>
-                </div>
-                <div className="text-2xl font-black text-pink-500">82</div>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full rounded-full bg-pink-500" style={{ width: '82%' }} />
+            <div className="border-t border-atelier-stone pt-2.5">
+              <div className="font-mono text-[9px] font-bold uppercase text-atelier-gold">Needs Focus</div>
+              <div className="flex items-baseline justify-between mt-0.5">
+                <span className="text-xs font-extrabold text-atelier-forest">Risk Resilience</span>
+                <span className="font-mono text-base font-bold text-atelier-gold">82</span>
               </div>
             </div>
           </div>
 
-          <div className="md:col-span-7 brochure-card p-4 space-y-2.5 bg-white/95">
-            <div className="flex items-center justify-between text-[10px] font-extrabold text-merfy-navy">
-              <span className="flex items-center space-x-1.5">
-                <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                <span>Cohort Leaderboard &amp; CSV/PDF P&amp;L Audit</span>
-              </span>
-              <span className="text-emerald-600">Comparable Conditions</span>
+          <div className="col-span-7 p-4 space-y-2">
+            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5 font-mono text-[9.5px] font-bold text-atelier-forest">
+              <span className="flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5 text-atelier-gold" /> COHORT LEADERBOARD STANDINGS</span>
+              <span className="text-atelier-moss">IDENTICAL STARTING CAPITAL</span>
             </div>
-            <div className="grid grid-cols-3 gap-2 items-end pt-1 text-center">
-              <div className="rounded-xl bg-slate-100 p-2 h-16 flex flex-col justify-between">
-                <div className="text-[10px] font-extrabold text-merfy-navy truncate">Sophia Chen</div>
-                <div className="text-base font-black text-blue-600 leading-none">95.2</div>
-              </div>
-              <div className="rounded-xl bg-gradient-to-b from-amber-100 to-yellow-50 border border-amber-300 p-2 h-20 flex flex-col justify-between">
-                <div className="text-[10px] font-extrabold text-merfy-navy truncate">Arjun Mehta #1</div>
-                <div className="text-lg font-black text-indigo-600 leading-none">98.0</div>
-              </div>
-              <div className="rounded-xl bg-orange-50 border border-orange-200 p-2 h-14 flex flex-col justify-between">
-                <div className="text-[10px] font-extrabold text-merfy-navy truncate">Rohan S.</div>
-                <div className="text-sm font-black text-orange-600 leading-none">92.4</div>
-              </div>
-            </div>
-            <div className="space-y-1 pt-1 border-t border-slate-100">
-              {rows.map((r, i) => (
-                <div key={r.name} className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-merfy-navy">{i + 1}. {r.name} · <span className="text-slate-400 font-normal">{r.scenario}</span></span>
-                  <span className="font-mono font-bold text-emerald-600">{r.profit}</span>
+            <div className="divide-y divide-atelier-stone/70 text-[11px]">
+              {rows.map(r => (
+                <div key={r.rank} className="py-1.5 flex items-center justify-between">
+                  <div>
+                    <span className="font-mono font-bold text-atelier-gold mr-2">{r.rank}</span>
+                    <span className="font-bold text-atelier-forest">{r.name}</span>
+                    <span className="text-atelier-muted ml-1.5 text-[10px]">· {r.scenario}</span>
+                  </div>
+                  <div className="font-mono font-bold text-atelier-forest">
+                    <span className="text-atelier-moss mr-3">{r.profit}</span>
+                    <span>{r.score}</span>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Dark Purple Summary Banner */}
-        <div className="rounded-3xl bg-gradient-to-r from-[#2D2568] via-[#412E7E] to-[#563B97] text-white p-5 space-y-3 shadow-md">
-          <div className="text-sm font-extrabold">
-            Audits reveal how operators think—and where working capital or execution breaks down.
+        {/* Institutional Value Strip */}
+        <div className="bg-atelier-forest text-atelier-cream p-4 space-y-2 border-t-2 border-atelier-gold">
+          <div className="font-serif text-sm font-semibold text-atelier-gold">
+            Audits reveal how operators reason—and where capital allocation or execution breaks down.
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="space-y-0.5">
-              <div className="font-bold flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-400" />
-                <span>For learners</span>
-              </div>
-              <p className="text-white/75 text-[11px]">Test bold vs. lean strategies and inspect every decision&apos;s impact on cash.</p>
-            </div>
-            <div className="space-y-0.5">
-              <div className="font-bold flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-pink-400" />
-                <span>For faculty</span>
-              </div>
-              <p className="text-white/75 text-[11px]">Debrief chronological decision logs instead of multiple-choice rubrics.</p>
-            </div>
-            <div className="space-y-0.5">
-              <div className="font-bold flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
-                <span>For institutions</span>
-              </div>
-              <p className="text-white/75 text-[11px]">Fair, comparable benchmarks across cohorts under identical starting states.</p>
-            </div>
+          <div className="grid grid-cols-3 gap-4 text-[10.5px] text-atelier-cream/80 pt-1">
+            <div><strong className="text-white">For Learners:</strong> Compare bold CapEx vs. lean liquidity strategies on real P&amp;L.</div>
+            <div><strong className="text-white">For Faculty:</strong> Debrief chronological choice trails instead of quiz keys.</div>
+            <div><strong className="text-white">For Institutions:</strong> Comparable benchmarks across cohorts under equal rules.</div>
           </div>
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 07 — BUSINESS FIRST COMPARISON & PLATFORM ROADMAP
+// FOLIO 07 — BUSINESS FIRST COMPARISON & PLATFORM ROADMAP
 // ==========================================
-export const BrochurePage07: React.FC = () => {
+export const Folio07ComparisonAndRoadmap: React.FC = () => {
   const comparisonRows = [
     {
       dim: 'Core Interaction',
@@ -1173,65 +930,59 @@ export const BrochurePage07: React.FC = () => {
 
   const roadmapItems = [
     {
+      num: '01',
       title: 'Weekly Competitions',
-      desc: 'Comparable scenarios under identical starting conditions',
-      accent: 'border-l-indigo-500',
-      titleCls: 'text-indigo-600',
+      desc: 'Comparable scenarios under identical starting conditions for timed cohort rankings.',
     },
     {
+      num: '02',
       title: 'Career Progression',
-      desc: 'Junior Manager → Manager → Senior Manager ranks & ratings',
-      accent: 'border-l-blue-500',
-      titleCls: 'text-blue-600',
+      desc: 'Junior Manager → Manager → Senior Manager ranks and verified competency ratings.',
     },
     {
+      num: '03',
       title: 'Institutional Analytics',
-      desc: 'Cohort comparisons, competency & skill heatmaps',
-      accent: 'border-l-emerald-500',
-      titleCls: 'text-emerald-600',
+      desc: 'Campus cohort comparisons, faculty dashboards, and skill heatmaps.',
     },
     {
+      num: '04',
       title: 'Broader Business Domains',
-      desc: 'Retail, Marketing, HR, Finance & Hospitality worlds',
-      accent: 'border-l-orange-500',
-      titleCls: 'text-orange-600',
+      desc: 'Retail, Marketing, HR, Finance & Hospitality interactive worlds.',
     },
   ];
 
   return (
-    <SheetFrame id="page-7" pageNumber="07" pillText="WHY MERFY & ROADMAP" pillColor="bg-sky-100 text-sky-700">
+    <A4Folio id="page-7" folioNumber="07" sectionTag="WHY MERFY & PLATFORM ROADMAP">
       <div className="space-y-6">
         {/* Section 1: Business First. Assessment Second. */}
-        <div className="space-y-2">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-merfy-navy">
+        <div className="space-y-1.5">
+          <h2 className="font-serif text-3xl font-semibold text-atelier-forest">
             Business First. Assessment Second.
           </h2>
-          <div className="w-12 h-1 rounded-full bg-indigo-500" />
-          <p className="text-xs sm:text-sm text-merfy-slate max-w-2xl leading-relaxed">
+          <div className="w-12 h-0.5 bg-atelier-gold" />
+          <p className="text-xs text-atelier-muted max-w-2xl leading-relaxed">
             Merfy preserves the tension of real management rather than disguising an exam behind business vocabulary.
           </p>
         </div>
 
-        {/* Comparison Table Card */}
-        <div className="brochure-card overflow-hidden bg-white/95">
-          <div className="grid grid-cols-12 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 text-[10px] font-extrabold uppercase tracking-wider">
-            <div className="col-span-12 sm:col-span-3 text-slate-400">DIMENSION</div>
-            <div className="hidden sm:block sm:col-span-4 text-rose-500">TRADITIONAL BUSINESS TESTS</div>
-            <div className="hidden sm:block sm:col-span-5 text-emerald-600">MERFY SIMULATION PLATFORM</div>
+        {/* Crisp Comparison Table */}
+        <div className="border border-atelier-stone bg-white overflow-hidden">
+          <div className="grid grid-cols-12 border-b border-atelier-stone bg-atelier-parchment px-4 py-3 font-mono text-[9.5px] font-bold uppercase tracking-wider">
+            <div className="col-span-3 text-atelier-muted">DIMENSION</div>
+            <div className="col-span-4 text-[#9F3A32]">TRADITIONAL BUSINESS TESTS</div>
+            <div className="col-span-5 text-atelier-forest">MERFY SIMULATION PLATFORM</div>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-atelier-stone">
             {comparisonRows.map(row => (
-              <div key={row.dim} className="grid grid-cols-1 sm:grid-cols-12 gap-3 px-5 py-4 items-center">
-                <div className="sm:col-span-3 text-xs sm:text-sm font-extrabold text-merfy-navy">
-                  {row.dim}
-                </div>
-                <div className="sm:col-span-4 flex items-start space-x-2 text-xs text-merfy-slate">
-                  <XCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
+              <div key={row.dim} className="grid grid-cols-12 gap-3 px-4 py-3.5 items-center text-[11.5px]">
+                <div className="col-span-3 font-extrabold text-atelier-forest">{row.dim}</div>
+                <div className="col-span-4 flex items-start space-x-2 text-atelier-muted">
+                  <XCircle className="w-4 h-4 text-[#9F3A32] flex-shrink-0 mt-0.5" />
                   <span>{row.trad}</span>
                 </div>
-                <div className="sm:col-span-5 flex items-start space-x-2 text-xs font-bold text-merfy-navy">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                <div className="col-span-5 flex items-start space-x-2 font-bold text-atelier-forest">
+                  <CheckCircle2 className="w-4 h-4 text-atelier-moss flex-shrink-0 mt-0.5" />
                   <span>{row.merfy}</span>
                 </div>
               </div>
@@ -1240,53 +991,47 @@ export const BrochurePage07: React.FC = () => {
         </div>
 
         {/* Section 2: Platform Vision & Roadmap */}
-        <div className="brochure-card p-5 sm:p-6 space-y-4 bg-white/95">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center">
-                <Compass className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-extrabold text-merfy-navy">Platform Vision &amp; Roadmap</h3>
+        <div className="space-y-4 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-atelier-stone pb-2">
+            <div className="flex items-center space-x-2">
+              <Compass className="w-5 h-5 text-atelier-gold" />
+              <h3 className="font-serif text-2xl font-semibold text-atelier-forest">Platform Vision &amp; Roadmap</h3>
             </div>
-            <span className="px-3 py-1 rounded-full border border-sky-200 bg-sky-50 text-sky-700 text-[10px] font-extrabold uppercase tracking-wider">
+            <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider px-3 py-1 bg-atelier-gold-light text-atelier-forest border border-atelier-gold/40">
               COMING NEXT · REQUIREMENTS BASELINE
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 pt-1">
             {roadmapItems.map(item => (
-              <div key={item.title} className={`rounded-2xl border border-slate-200/80 border-l-4 ${item.accent} bg-slate-50/60 p-4 space-y-1.5`}>
-                <div className={`text-xs font-extrabold ${item.titleCls}`}>{item.title}</div>
-                <p className="text-[11px] text-merfy-slate leading-relaxed">{item.desc}</p>
+              <div key={item.num} className="border-l-2 border-atelier-gold pl-4 space-y-1">
+                <div className="font-mono text-[10px] font-bold text-atelier-gold">{item.num}</div>
+                <div className="text-sm font-extrabold text-atelier-forest">{item.title}</div>
+                <p className="text-[11px] text-atelier-muted leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Cohort Report Export Preview */}
-        <div className="brochure-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/95">
-          <div className="space-y-1">
-            <div className="text-xs font-extrabold text-merfy-navy">Cohort Audits &amp; Instant Exports</div>
-            <div className="text-[11px] text-merfy-slate">Filter scoped campus batches by track, scenario, and closing cash balance.</div>
+        {/* Cohort Audits & Export Callout */}
+        <div className="border-y border-atelier-stone bg-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div className="text-xs font-extrabold text-atelier-forest">Cohort Audits &amp; Instant CSV / PDF Exports</div>
+            <div className="text-[11px] text-atelier-muted">Filter institutional runs by scenario world, batch, closing cash, and execution score.</div>
           </div>
-          <div className="flex items-center space-x-2 text-[10px] font-bold flex-shrink-0">
-            <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1">
-              <Filter className="w-3 h-3" /> Scope Cohort
-            </span>
-            <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white flex items-center gap-1">
-              <Download className="w-3 h-3" /> Export CSV / PDF
-            </span>
-          </div>
+          <span className="font-mono text-[10px] font-bold px-3 py-1.5 bg-atelier-forest text-atelier-gold flex-shrink-0">
+            CSV / PDF READY
+          </span>
         </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };
 
 // ==========================================
-// PAGE 08 — LIVE DEMO QR + BACK COVER / GET IN TOUCH
+// FOLIO 08 — LIVE DEMO QR & ADVISORY BACK COVER
 // ==========================================
-export const BrochurePage08: React.FC = () => {
+export const Folio08LiveDemoAndContact: React.FC = () => {
   const [copied, setCopied] = useState(false);
 
   const scenarios = [
@@ -1308,40 +1053,35 @@ export const BrochurePage08: React.FC = () => {
   };
 
   return (
-    <SheetFrame id="page-8" hideHeader>
-      {/* Top Sunset Orange Bar */}
-      <div className="h-2 w-full bg-gradient-to-r from-[#FF5E1A] to-[#FF8533] -mt-8 sm:-mt-10 -mx-6 sm:-mx-11 mb-6" style={{ width: 'calc(100% + 5.5rem)' }} />
-
+    <A4Folio id="page-8" hideHeader>
       <div className="flex-1 flex flex-col justify-between space-y-6">
-        {/* Top Wordmark */}
-        <div className="text-center space-y-2">
-          <div className="flex justify-center">
-            <MerfyLogo size="lg" />
-          </div>
-          <p className="text-xs text-merfy-slate font-semibold">
-            Interactive Business Simulation &amp; Operations Judgment Platform
-          </p>
+        {/* Top Masthead */}
+        <div className="border-b border-atelier-stone pb-4 flex items-center justify-between">
+          <MerfyLogo size="md" showTagline />
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-atelier-gold">
+            FOLIO 08 / 08 · CLOSING INVITATION
+          </span>
         </div>
 
         {/* Section 3: Scan or Click to Take the Executive Seat */}
-        <div className="brochure-card p-5 sm:p-6 bg-white/95 rounded-3xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-3.5 text-left">
-              <span className="inline-flex items-center space-x-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
-                <Smartphone className="w-3.5 h-3.5" />
+        <div className="border border-atelier-stone bg-white p-6 space-y-5">
+          <div className="grid grid-cols-12 gap-6 items-center">
+            <div className="col-span-12 sm:col-span-7 space-y-3">
+              <span className="inline-flex items-center space-x-1.5 font-mono text-[9.5px] font-bold uppercase tracking-wider text-atelier-moss border border-atelier-stone bg-atelier-cream px-3 py-1">
+                <Smartphone className="w-3.5 h-3.5 text-atelier-gold" />
                 <span>LIVE INTERACTIVE DEMO · INSTANT ACCESS</span>
               </span>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-merfy-navy leading-tight">
+              <h2 className="font-serif text-3xl font-semibold text-atelier-forest leading-tight">
                 Scan or Click to Take the Executive Seat
               </h2>
 
-              <p className="text-xs text-merfy-slate leading-relaxed">
+              <p className="text-[11.5px] text-atelier-muted leading-relaxed">
                 Open Merfy directly in your browser on desktop or mobile—no account creation or installation required. Note: the hosted demo may take a few seconds on first wake-up.
               </p>
 
-              <div className="space-y-2">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <div className="space-y-1.5">
+                <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-atelier-muted">
                   JUMP DIRECTLY TO ANY LIVE SCENARIO:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -1351,9 +1091,9 @@ export const BrochurePage08: React.FC = () => {
                       href={`${LIVE_DEMO_URL}/?scenario=${sc.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/50 px-2.5 py-1.5 text-[11px] font-bold text-merfy-navy transition-colors"
+                      className="inline-flex items-center space-x-1 border border-atelier-stone bg-atelier-cream hover:border-atelier-gold px-2.5 py-1 text-[10.5px] font-bold text-atelier-forest transition-colors"
                     >
-                      <span className="text-indigo-600">{sc.num}</span>
+                      <span className="font-mono text-atelier-gold">{sc.num}</span>
                       <span>{sc.title}</span>
                     </a>
                   ))}
@@ -1365,7 +1105,7 @@ export const BrochurePage08: React.FC = () => {
                   href={LIVE_DEMO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 rounded-xl bg-gradient-to-r from-[#5B4CE6] to-[#7C3AED] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95"
+                  className="inline-flex items-center space-x-1.5 bg-atelier-forest px-4 py-2 text-[11px] font-extrabold text-atelier-gold hover:bg-atelier-moss transition-colors"
                 >
                   <span>Open Live Demo</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1374,16 +1114,16 @@ export const BrochurePage08: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center space-x-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-merfy-navy hover:bg-slate-50"
+                  className="inline-flex items-center space-x-1.5 border border-atelier-stone bg-white px-4 py-2 text-[11px] font-bold text-atelier-forest hover:bg-atelier-parchment transition-colors"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-600">Copied Demo URL</span>
+                      <Check className="w-3.5 h-3.5 text-atelier-moss" />
+                      <span className="text-atelier-moss">Copied Demo URL</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-slate-500" />
+                      <Copy className="w-3.5 h-3.5 text-atelier-muted" />
                       <span>Copy Demo URL</span>
                     </>
                   )}
@@ -1391,86 +1131,75 @@ export const BrochurePage08: React.FC = () => {
               </div>
             </div>
 
-            {/* Scannable QR Code Frame */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <div className="rounded-3xl border-2 border-indigo-100 bg-white p-4 shadow-md">
+            {/* Crisp Scannable QR Code Plaque */}
+            <div className="col-span-12 sm:col-span-5 flex flex-col items-center justify-center">
+              <div className="border-2 border-atelier-gold bg-white p-3.5">
                 <QRCodeSVG
                   value={LIVE_DEMO_URL}
-                  size={168}
+                  size={156}
                   bgColor="#FFFFFF"
-                  fgColor="#161F3D"
+                  fgColor="#143628"
                   level="M"
                 />
               </div>
-              <div className="mt-2.5 text-center">
-                <div className="text-xs font-extrabold text-merfy-navy">Scan with Phone Camera</div>
-                <div className="font-mono text-[10px] text-slate-400">merfy-demo-web.onrender.com</div>
+              <div className="mt-2 text-center">
+                <div className="text-[11px] font-extrabold text-atelier-forest">Scan with Phone Camera</div>
+                <div className="font-mono text-[9.5px] text-atelier-muted">merfy-demo-web.onrender.com</div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Contact Card */}
-        <div className="brochure-card w-full p-5 sm:p-6 space-y-4 rounded-3xl text-center">
-          <div className="space-y-1">
-            <h3 className="text-xl font-extrabold text-merfy-navy">Get in Touch</h3>
-            <p className="text-xs text-merfy-slate">
-              Bring Merfy business simulations to your college, MBA program, or corporate training cohort.
+        {/* Open Advisory Contact Grid (No Cards) */}
+        <div className="space-y-4 border-t border-atelier-stone pt-5">
+          <div>
+            <h3 className="font-serif text-2xl font-semibold text-atelier-forest">Institutional &amp; Advisory Desk</h3>
+            <p className="text-xs text-atelier-muted mt-0.5">
+              Speak with us regarding university cohort deployment, MBA workshops, or custom industry scenarios.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center flex-shrink-0">
-                <Phone className="w-4 h-4" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-atelier-stone py-4 text-[11px]">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 font-mono text-[9.5px] text-atelier-gold uppercase font-bold">
+                <Phone className="w-3 h-3" /> Advisory Desk
               </div>
-              <div>
-                <div className="text-[10px] font-bold text-slate-400">Advisory Desk</div>
-                <div className="text-xs font-extrabold text-merfy-navy">+44 20 7946 0820</div>
-              </div>
+              <div className="font-bold text-atelier-forest">+44 20 7946 0820</div>
             </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-full bg-purple-500 text-white flex items-center justify-center flex-shrink-0">
-                <Mail className="w-4 h-4" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 font-mono text-[9.5px] text-atelier-gold uppercase font-bold">
+                <Mail className="w-3 h-3" /> Email
               </div>
-              <div>
-                <div className="text-[10px] font-bold text-slate-400">Email</div>
-                <div className="text-xs font-extrabold text-merfy-navy">concierge@merfy.co</div>
-              </div>
+              <div className="font-bold text-atelier-forest">concierge@merfy.co</div>
             </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0">
-                <Globe className="w-4 h-4" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 font-mono text-[9.5px] text-atelier-gold uppercase font-bold">
+                <Globe className="w-3 h-3" /> Simulation Portal
               </div>
-              <div>
-                <div className="text-[10px] font-bold text-slate-400">Live Simulation Portal</div>
-                <div className="text-xs font-extrabold text-merfy-navy truncate">merfy-demo-web.onrender.com</div>
-              </div>
+              <div className="font-bold text-atelier-forest truncate">merfy-demo-web.onrender.com</div>
             </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3 flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-full bg-orange-500 text-white flex items-center justify-center flex-shrink-0">
-                <MapPin className="w-4 h-4" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-1 font-mono text-[9.5px] text-atelier-gold uppercase font-bold">
+                <MapPin className="w-3 h-3" /> Studios
               </div>
-              <div>
-                <div className="text-[10px] font-bold text-slate-400">Studios</div>
-                <div className="text-xs font-extrabold text-merfy-navy">London · Singapore · Mumbai</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-gradient-to-r from-[#FF6B1A] to-[#FF8533] text-white py-3.5 px-5 shadow-md">
-            <div className="text-sm font-extrabold">Brief. Observe. Decide. Adapt. Compound.</div>
-            <div className="text-[11px] text-white/90 mt-0.5">
-              One living business platform for every future leader in your institution.
+              <div className="font-bold text-atelier-forest">London · Singapore · Mumbai</div>
             </div>
           </div>
         </div>
 
-        <div className="text-center text-sm font-extrabold text-orange-500">Thank you</div>
+        {/* Closing Covenant Bar & Signature */}
+        <div className="space-y-3 text-center">
+          <div className="bg-atelier-forest text-atelier-cream py-3.5 px-5 border-t-2 border-atelier-gold">
+            <div className="font-serif text-base font-semibold text-atelier-gold">
+              Brief. Observe. Decide. Adapt. Compound.
+            </div>
+            <div className="text-[11px] text-atelier-cream/80 mt-0.5">
+              One living business platform for every future leader in your institution.
+            </div>
+          </div>
+          <div className="font-serif italic text-base font-semibold text-atelier-gold">Thank you</div>
+        </div>
       </div>
-    </SheetFrame>
+    </A4Folio>
   );
 };

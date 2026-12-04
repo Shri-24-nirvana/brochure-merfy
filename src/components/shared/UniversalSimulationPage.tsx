@@ -14,150 +14,158 @@ export default function StaticBlueprintPage({ scenarioId }: UniversalSimulationP
   const cfg = scenario?.config;
 
   return (
-    <div className="min-h-screen flex flex-col bg-merfy-warm text-merfy-navy">
+    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
       <AppNavbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-16 space-y-12">
+        {/* Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/scenarios/${scenarioId}`}
-            className="inline-flex items-center space-x-1.5 text-xs font-bold text-merfy-slate hover:text-orange-500 transition-colors"
+            className="inline-flex items-center space-x-2 text-xs font-semibold uppercase tracking-wider text-atelier-muted hover:text-atelier-forest transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Back to {scenario?.name || 'Dossier'}</span>
           </Link>
 
-          <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-600 text-[11px] font-extrabold uppercase tracking-wider">
-            OPERATIONAL BLUEPRINT · {scenario?.domain}
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-atelier-gold font-semibold">
+            ARCHITECTURE BLUEPRINT · {scenario?.domain.toUpperCase()}
           </span>
         </div>
 
-        <section className="space-y-2 border-b border-slate-200 pb-6">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-merfy-navy">
-            {scenario?.name || scenarioId} — Floor Blueprint
+        {/* Title & Summary */}
+        <section className="space-y-4 border-b border-atelier-stone pb-8">
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-atelier-forest tracking-tight">
+            {scenario?.name || scenarioId} — Operational Blueprint
           </h1>
-          <p className="text-sm sm:text-base text-merfy-slate max-w-3xl leading-relaxed">
+          <p className="text-base text-atelier-muted max-w-3xl leading-relaxed">
             {scenario?.description}
           </p>
         </section>
 
-        {/* Static 2D System Schematic (No 3D animations) */}
-        <section className="brochure-card p-6 sm:p-8 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-orange-500">
-              System Flow Architecture · {scenario?.role}
+        {/* Static Architectural System Plate (Clean 2D SVG, zero 3D animations) */}
+        <section className="bg-atelier-forest text-atelier-cream rounded-3xl p-6 sm:p-10 border border-atelier-gold/40 shadow-editorial-lg space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-atelier-gold">
+              Static System Schematic · {scenario?.role}
             </span>
-            <span className="font-mono text-xs font-bold text-indigo-600">
-              Key Metric: {scenario?.keyMetric}
+            <span className="font-mono text-xs text-atelier-cream/75">
+              Target Metric: {scenario?.keyMetric}
             </span>
           </div>
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-6">
-            <svg viewBox="0 0 820 210" className="w-full h-auto" fill="none" role="img" aria-label="Operational Flow Schematic">
-              <rect x="6" y="6" width="808" height="198" rx="14" stroke="#CBD5E1" strokeDasharray="5 5" />
+          <div className="bg-atelier-moss/60 border border-white/10 rounded-2xl p-5 sm:p-8">
+            <svg viewBox="0 0 820 220" className="w-full h-auto" fill="none" role="img" aria-label="Operational Flow Blueprint">
+              <rect x="6" y="6" width="808" height="208" rx="14" stroke="#B8893A" strokeOpacity="0.4" strokeDasharray="5 5" />
 
-              <rect x="34" y="42" width="204" height="126" rx="14" fill="#FFFFFF" stroke="#3B82F6" strokeWidth="2" />
-              <text x="136" y="72" textAnchor="middle" fill="#3B82F6" fontSize="10" fontWeight="800">01 · CAPITAL &amp; SUPPLY</text>
-              <text x="136" y="102" textAnchor="middle" fill="#161F3D" fontSize="16" fontWeight="800">Opening Buffer</text>
-              <text x="136" y="128" textAnchor="middle" fill="#5A647B" fontSize="11" fontFamily="monospace">
-                ${cfg?.initialBusiness.startingCash.toLocaleString() || '100,000'} Cash
+              {/* Stage 1: Input */}
+              <rect x="36" y="46" width="200" height="128" rx="12" fill="#143628" stroke="#B8893A" strokeWidth="1.5" />
+              <text x="136" y="76" textAnchor="middle" fill="#B8893A" fontSize="11" fontFamily="monospace" letterSpacing="1.6">STAGE 01 · INPUT</text>
+              <text x="136" y="106" textAnchor="middle" fill="#FBF8F3" fontSize="18" fontFamily="serif" fontWeight="600">Capital &amp; Supply</text>
+              <text x="136" y="136" textAnchor="middle" fill="#D5DDD8" fontSize="12" fontFamily="monospace">
+                ${cfg?.initialBusiness.startingCash.toLocaleString() || '100,000'} Reserve
               </text>
-              <text x="136" y="148" textAnchor="middle" fill="#5A647B" fontSize="11" fontFamily="monospace">
-                {cfg?.inventoryParams.initialRawMaterials.toLocaleString() || '6,000'} Units Raw
+              <text x="136" y="156" textAnchor="middle" fill="#D5DDD8" fontSize="12" fontFamily="monospace">
+                {cfg?.inventoryParams.initialRawMaterials.toLocaleString() || '6,000'} Buffer Units
               </text>
 
-              <line x1="238" y1="105" x2="306" y2="105" stroke="#F97316" strokeWidth="2.5" />
-              <polygon points="300,99 310,105 300,111" fill="#F97316" />
+              {/* Connector 1 */}
+              <line x1="236" y1="110" x2="310" y2="110" stroke="#B8893A" strokeWidth="2" />
+              <polygon points="304,104 314,110 304,116" fill="#B8893A" />
 
-              <rect x="310" y="42" width="204" height="126" rx="14" fill="#FFF7ED" stroke="#F97316" strokeWidth="2" />
-              <text x="412" y="72" textAnchor="middle" fill="#F97316" fontSize="10" fontWeight="800">02 · LIVING FLOOR</text>
-              <text x="412" y="102" textAnchor="middle" fill="#161F3D" fontSize="16" fontWeight="800">Throughput Line</text>
-              <text x="412" y="128" textAnchor="middle" fill="#5A647B" fontSize="11" fontFamily="monospace">
+              {/* Stage 2: Core Execution */}
+              <rect x="314" y="46" width="200" height="128" rx="12" fill="#1F4D3A" stroke="#F4E9D2" strokeWidth="1.5" />
+              <text x="414" y="76" textAnchor="middle" fill="#F4E9D2" fontSize="11" fontFamily="monospace" letterSpacing="1.6">STAGE 02 · CORE</text>
+              <text x="414" y="106" textAnchor="middle" fill="#FBF8F3" fontSize="18" fontFamily="serif" fontWeight="600">Throughput Engine</text>
+              <text x="414" y="136" textAnchor="middle" fill="#D5DDD8" fontSize="12" fontFamily="monospace">
                 {cfg?.productionParams.baseProductionCapacity.toLocaleString() || '800'} / day Baseline
               </text>
-              <text x="412" y="148" textAnchor="middle" fill="#5A647B" fontSize="11" fontFamily="monospace">
-                {cfg?.machines.length || 1} Active Station(s)
+              <text x="414" y="156" textAnchor="middle" fill="#D5DDD8" fontSize="12" fontFamily="monospace">
+                {cfg?.machines.length || 1} Initial Line(s)
               </text>
 
-              <line x1="514" y1="105" x2="582" y2="105" stroke="#10B981" strokeWidth="2.5" />
-              <polygon points="576,99 586,105 576,111" fill="#10B981" />
+              {/* Connector 2 */}
+              <line x1="514" y1="110" x2="588" y2="110" stroke="#B8893A" strokeWidth="2" />
+              <polygon points="582,104 592,110 582,116" fill="#B8893A" />
 
-              <rect x="586" y="42" width="200" height="126" rx="14" fill="#FFFFFF" stroke="#10B981" strokeWidth="2" />
-              <text x="686" y="72" textAnchor="middle" fill="#10B981" fontSize="10" fontWeight="800">03 · ASSESSMENT</text>
-              <text x="686" y="102" textAnchor="middle" fill="#161F3D" fontSize="16" fontWeight="800">Delivery &amp; Audit</text>
-              <text x="686" y="128" textAnchor="middle" fill="#5A647B" fontSize="11" fontFamily="monospace">
-                {cfg?.initialOrders.length || 1}+ Client Contracts
+              {/* Stage 3: Commercial Output */}
+              <rect x="592" y="46" width="192" height="128" rx="12" fill="#143628" stroke="#B8893A" strokeWidth="1.5" />
+              <text x="688" y="76" textAnchor="middle" fill="#B8893A" fontSize="11" fontFamily="monospace" letterSpacing="1.6">STAGE 03 · VALUE</text>
+              <text x="688" y="106" textAnchor="middle" fill="#FBF8F3" fontSize="18" fontFamily="serif" fontWeight="600">Client Delivery</text>
+              <text x="688" y="136" textAnchor="middle" fill="#D5DDD8" fontSize="12" fontFamily="monospace">
+                {cfg?.initialOrders.length || 1}+ Anchor Contracts
               </text>
-              <text x="686" y="148" textAnchor="middle" fill="#10B981" fontSize="11" fontFamily="monospace" fontWeight="700">
-                Executive Scorecard
+              <text x="688" y="156" textAnchor="middle" fill="#F4E9D2" fontSize="12" fontFamily="monospace">
+                Board Scorecard
               </text>
             </svg>
           </div>
         </section>
 
+        {/* Detailed Parameter Matrix */}
         {cfg && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="brochure-card p-6 border-l-4 border-l-blue-500 space-y-3">
-              <div className="flex items-center space-x-2 font-extrabold text-merfy-navy">
-                <BarChart3 className="w-4 h-4 text-blue-500" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white border border-atelier-stone rounded-3xl p-6 shadow-editorial space-y-4">
+              <div className="flex items-center space-x-2 text-atelier-forest font-serif text-xl font-semibold">
+                <BarChart3 className="w-5 h-5 text-atelier-gold" />
                 <span>Unit Economics</span>
               </div>
-              <dl className="space-y-2 text-xs">
-                <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                  <dt className="text-merfy-slate">Variable Cost / Unit</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">${cfg.productionParams.productionCostPerUnit.toFixed(2)}</dd>
+              <dl className="space-y-2.5 text-sm">
+                <div className="flex justify-between border-b border-atelier-stone/60 pb-2">
+                  <dt className="text-atelier-muted">Variable Cost / Unit</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">${cfg.productionParams.productionCostPerUnit.toFixed(2)}</dd>
                 </div>
-                <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                  <dt className="text-merfy-slate">Input Unit Cost</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">${cfg.inventoryParams.rawMaterialUnitCost.toFixed(2)}</dd>
+                <div className="flex justify-between border-b border-atelier-stone/60 pb-2">
+                  <dt className="text-atelier-muted">Input Unit Cost</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">${cfg.inventoryParams.rawMaterialUnitCost.toFixed(2)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-merfy-slate">Fixed Daily Overhead</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">${cfg.initialBusiness.fixedDailyOverhead}</dd>
+                  <dt className="text-atelier-muted">Fixed Daily Overhead</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">${cfg.initialBusiness.fixedDailyOverhead}</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="brochure-card p-6 border-l-4 border-l-purple-500 space-y-3">
-              <div className="flex items-center space-x-2 font-extrabold text-merfy-navy">
-                <Layers className="w-4 h-4 text-purple-500" />
-                <span>Capacity &amp; CapEx</span>
+            <div className="bg-white border border-atelier-stone rounded-3xl p-6 shadow-editorial space-y-4">
+              <div className="flex items-center space-x-2 text-atelier-forest font-serif text-xl font-semibold">
+                <Layers className="w-5 h-5 text-atelier-gold" />
+                <span>Capacity Governance</span>
               </div>
-              <dl className="space-y-2 text-xs">
-                <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                  <dt className="text-merfy-slate">Expansion Cost</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">${cfg.productionParams.additionalMachineCost.toLocaleString()}</dd>
+              <dl className="space-y-2.5 text-sm">
+                <div className="flex justify-between border-b border-atelier-stone/60 pb-2">
+                  <dt className="text-atelier-muted">Expansion CapEx</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">${cfg.productionParams.additionalMachineCost.toLocaleString()}</dd>
                 </div>
-                <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                  <dt className="text-merfy-slate">Incremental Output</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">+{cfg.productionParams.additionalMachineCapacity}/d</dd>
+                <div className="flex justify-between border-b border-atelier-stone/60 pb-2">
+                  <dt className="text-atelier-muted">Incremental Output</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">+{cfg.productionParams.additionalMachineCapacity}/d</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-merfy-slate">Reorder Threshold</dt>
-                  <dd className="font-mono font-bold text-merfy-navy">{cfg.inventoryParams.rawMaterialReorderThreshold.toLocaleString()} un.</dd>
+                  <dt className="text-atelier-muted">Reorder Threshold</dt>
+                  <dd className="font-mono font-bold text-atelier-forest">{cfg.inventoryParams.rawMaterialReorderThreshold.toLocaleString()} un.</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="brochure-card p-6 border-l-4 border-l-emerald-500 space-y-3">
-              <div className="flex items-center space-x-2 font-extrabold text-merfy-navy">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <span>Audit Outcomes</span>
+            <div className="bg-white border border-atelier-stone rounded-3xl p-6 shadow-editorial space-y-4">
+              <div className="flex items-center space-x-2 text-atelier-forest font-serif text-xl font-semibold">
+                <ShieldCheck className="w-5 h-5 text-atelier-gold" />
+                <span>Executive Deliverables</span>
               </div>
-              <ul className="space-y-1.5 text-xs text-merfy-slate">
+              <ul className="space-y-2 text-xs sm:text-sm text-atelier-muted">
                 {cfg.learningObjectives.slice(0, 3).map((obj, i) => (
-                  <li key={i} className="flex items-start space-x-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
+                  <li key={i} className="flex items-start space-x-2">
+                    <CheckCircle2 className="w-4 h-4 text-atelier-gold flex-shrink-0 mt-0.5" />
                     <span>{obj}</span>
                   </li>
                 ))}
               </ul>
               <Link
                 href="/simulation/results"
-                className="inline-flex items-center space-x-1 text-xs font-extrabold text-orange-500 hover:underline pt-1"
+                className="inline-flex items-center space-x-1.5 text-xs font-semibold uppercase tracking-wider text-atelier-forest hover:text-atelier-gold pt-2"
               >
-                <span>View Sample Audit Report</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
+                <span>Inspect Sample Board Audit</span>
+                <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
