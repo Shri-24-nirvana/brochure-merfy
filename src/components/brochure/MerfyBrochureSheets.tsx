@@ -534,45 +534,43 @@ export const Folio04WorldsAndScenarios: React.FC = () => {
           </p>
         </div>
 
-        {/* Dual Architectural World Diagrams (Flat Bordered Frames) */}
+        {/* Dual Live Simulation Captures (210mm A4 proportioned) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="border border-atelier-stone bg-white p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5 font-mono text-[9.5px] text-atelier-forest">
+          <figure className="border border-atelier-stone bg-white p-2.5 space-y-2">
+            <div className="flex items-center justify-between font-mono text-[9px] text-atelier-forest">
               <span className="font-bold flex items-center gap-1.5">
                 <Factory className="w-3.5 h-3.5 text-atelier-gold" /> WORLD 01 · SVG MANUFACTURING
               </span>
-              <span className="text-atelier-muted">Beverages &amp; Bakery</span>
+              <span className="text-atelier-muted">Apex Craft Beverages</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[9px] font-bold">
-              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-forest">Syrup &amp; Mix</div>
-              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-moss">Bottling Line</div>
-              <div className="bg-atelier-cream border border-atelier-gold/50 py-2 px-1 text-atelier-gold">QA Scanner</div>
-              <div className="bg-atelier-forest text-atelier-cream py-2 px-1">Finished Bay</div>
-            </div>
-            <div className="flex justify-between font-mono text-[9px] text-atelier-muted">
-              <span>Overtime Slope: +25% cost</span>
-              <span className="text-atelier-forest font-bold">800 b/day Base</span>
-            </div>
-          </div>
+            <img
+              src="/screenshots/apex-manufacturing-floor.png"
+              alt="Apex Craft Beverages SVG manufacturing floor showing Line 1, Expansion Bay 2, QA Scan, Warehouse stock, and Order A contract"
+              className="w-full aspect-[2.15/1] object-cover border border-atelier-stone"
+            />
+            <figcaption className="flex justify-between font-mono text-[8.5px] text-atelier-muted pt-0.5">
+              <span>Line #1 (800 bpd) · QA Scan · Expansion Bay</span>
+              <span className="text-atelier-forest font-bold">Cash ₹79,400 · Day 1</span>
+            </figcaption>
+          </figure>
 
-          <div className="border border-atelier-stone bg-white p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between border-b border-atelier-stone pb-1.5 font-mono text-[9.5px] text-atelier-forest">
+          <figure className="border border-atelier-stone bg-white p-2.5 space-y-2">
+            <div className="flex items-center justify-between font-mono text-[9px] text-atelier-forest">
               <span className="font-bold flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5 text-atelier-gold" /> WORLD 02 · 2.5D FREIGHT DEPOT
               </span>
-              <span className="text-atelier-muted">Sahyadri Pune</span>
+              <span className="text-atelier-muted">Sahyadri Freight · Pune</span>
             </div>
-            <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[9px] font-bold">
-              <div className="bg-atelier-cream border border-atelier-stone py-2 px-1 text-atelier-forest">Dispatch Yard</div>
-              <div className="bg-atelier-cream border border-atelier-gold/50 py-2 px-1 text-atelier-gold">Diesel Pump</div>
-              <div className="bg-atelier-cream border border-[#9F3A32]/30 py-2 px-1 text-[#9F3A32]">Wear Garage</div>
-              <div className="bg-atelier-moss text-atelier-cream py-2 px-1">Office Desk</div>
-            </div>
-            <div className="flex justify-between font-mono text-[9px] text-atelier-muted">
-              <span>Diesel ₹92/L · AdBlue</span>
-              <span className="text-atelier-moss font-bold">8 t + 12 t Fleet</span>
-            </div>
-          </div>
+            <img
+              src="/screenshots/sahyadri-depot-yard.jpg"
+              alt="Sahyadri Freight 2.5D isometric depot showing truck garage bays, fuel station with Diesel 92 and AdBlue 70, office, and servicing alert"
+              className="w-full aspect-[2.15/1] object-cover border border-atelier-stone"
+            />
+            <figcaption className="flex justify-between font-mono text-[8.5px] text-atelier-muted pt-0.5">
+              <span>Garage (8T + 12T) · Diesel ₹92 / AdBlue ₹70</span>
+              <span className="text-atelier-moss font-bold">Part Wear Alert Active</span>
+            </figcaption>
+          </figure>
         </div>
 
         {/* Clean Architectural Scenarios Directory Table */}
@@ -726,6 +724,31 @@ export const Folio05ContractsAndAudience: React.FC = () => {
               <div className="font-mono text-[9.5px] text-atelier-muted">
                 Risk Tags: capacity-gap-350 · capex-timing · overtime-slope · late-penalty
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Live Operations Office & Compliance Floor Capture */}
+        <div className="grid grid-cols-12 border border-atelier-stone bg-white divide-x divide-atelier-stone items-center">
+          <div className="col-span-12 sm:col-span-7 p-2.5">
+            <img
+              src="/screenshots/sahyadri-office-compliance.jpg"
+              alt="Sahyadri Freight Depot interior office showing Dispatch, Registration, Emissions Bill Due, Insurance, Accounts, and Company Bills desks"
+              className="w-full aspect-[2.15/1] object-cover border border-atelier-stone"
+            />
+          </div>
+          <div className="col-span-12 sm:col-span-5 p-4 space-y-2">
+            <div className="font-mono text-[9px] font-bold uppercase tracking-wider text-atelier-gold">
+              Back-Office Operations Desk
+            </div>
+            <h3 className="font-serif text-lg font-semibold text-atelier-forest leading-tight">
+              Dispatch, Compliance &amp; Treasury in One View
+            </h3>
+            <p className="text-[10.5px] text-atelier-muted leading-relaxed">
+              Learners step inside the depot office to clear Emissions &amp; Company Bills before deadlines, manage Insurance &amp; Registration, dispatch free trucks, and track cash from the Accounts desk.
+            </p>
+            <div className="font-mono text-[9px] text-atelier-forest pt-1 border-t border-atelier-stone">
+              TRUCK BOARD · REGISTRATION · EMISSIONS BILLS · ACCOUNTS
             </div>
           </div>
         </div>
