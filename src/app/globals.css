@@ -3,13 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --bg-cream: #FBF8F3;
-  --bg-parchment: #F3ECE0;
-  --atelier-forest: #143628;
-  --atelier-gold: #B8893A;
-  --text-ink: #191D1A;
-  --text-muted: #55615B;
-  --border-stone: #E2D9C8;
+  --bg-page: #F2F1F6;
+  --sheet-bg: #FFF9F5;
+  --merfy-navy: #161F3D;
+  --merfy-orange: #F97316;
 }
 
 * {
@@ -23,23 +20,24 @@ html {
 html, body {
   max-width: 100%;
   overflow-x: hidden;
-  background-color: var(--bg-cream);
-  color: var(--text-ink);
+  background-color: var(--bg-page);
+  color: var(--merfy-navy);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle paper grain grid for architectural brochure sections */
-.atelier-grid {
-  background-image:
-    linear-gradient(to right, rgba(20, 54, 40, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 54, 40, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+.brochure-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 6px 22px -6px rgba(22, 31, 61, 0.08), 0 1px 3px rgba(22, 31, 61, 0.04);
 }
 
-.hairline-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, #D7CCB9 15%, #D7CCB9 85%, transparent 100%);
+.brochure-sheet {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #FFFBF8 0%, #F7F7FB 52%, #F6F9FD 100%);
+  box-shadow: 0 24px 60px -18px rgba(22, 31, 61, 0.14), 0 4px 14px rgba(22, 31, 61, 0.05);
 }
 
 .scrollbar-none {
@@ -48,4 +46,25 @@ html, body {
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .brochure-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .brochure-sheet:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }

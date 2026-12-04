@@ -1,14 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono, Pacifico } from 'next/font/google';
 import './globals.css';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-});
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -17,17 +9,24 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const pacifico = Pacifico({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--font-script',
+  display: 'swap',
+});
+
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Merfy — Corporate Strategy, Enterprise Architecture & Advisory',
+  title: 'Merfy — Interactive Business Simulation & Operations Judgment Platform',
   description:
-    'Merfy is an independent corporate advisory and digital architecture firm crafting resilient operations, financial clarity, and enduring enterprise platforms.',
+    'Merfy is an interactive business-operations platform where learners manage living companies, balance capital and capacity trade-offs, and earn verified executive audits.',
 };
 
 export const viewport: Viewport = {
@@ -42,8 +41,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="bg-atelier-cream text-atelier-ink font-sans antialiased min-h-screen flex flex-col selection:bg-atelier-forest selection:text-atelier-cream">
+    <html lang="en" className={`${jakarta.variable} ${pacifico.variable} ${jetbrains.variable}`}>
+      <body className="bg-merfy-bg text-merfy-navy font-sans antialiased min-h-screen flex flex-col selection:bg-merfy-orange selection:text-white">
         {children}
       </body>
     </html>

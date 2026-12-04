@@ -7,87 +7,83 @@ import { ArrowRight, Calendar, CheckCircle2 } from 'lucide-react';
 export default function FirmHeritagePage() {
   const milestones = [
     {
-      year: '2026 · Q4',
-      code: 'MANDATE 09',
-      title: 'Apex Beverages Bottling Architecture',
-      sector: 'Manufacturing & Supply Chain',
-      outcome: '+28,400 Operating Surplus · 98% On-Time Delivery',
+      year: 'Run #0921 · Manufacturing',
+      code: 'APEX BEVERAGES',
+      title: 'Expansion Strategy · Line 02 CapEx Calibration',
+      outcome: '+$28,400 Operating Surplus · 98% On-Time Delivery',
       summary:
-        'Designed capacity expansion strategy, automated raw-material reorder thresholds, and executive telemetry across multi-line beverage facilities.',
+        'Evaluated $20,000 rotary line addition early to fulfill Global Supermarkets (5,000 bottles) and capture Metro Retailers ($16/bottle) spot demand.',
+      accent: 'border-l-blue-500',
     },
     {
-      year: '2026 · Q2',
-      code: 'MANDATE 06',
-      title: 'CloudScale SaaS Commercial Re-Platforming',
-      sector: 'Enterprise Software',
-      outcome: '$1.45M ARR Pipeline · 118% Net Retention',
+      year: 'Run #0844 · 2.5D Freight Depot',
+      code: 'SAHYADRI FREIGHT',
+      title: 'Monsoon Dispatch · Fuel & Preventive Servicing',
+      outcome: '100% Fleet Uptime · Zero Breakdown Penalties',
       summary:
-        'Re-architected pricing tiers, customer lifecycle telemetry, and sales-velocity governance across EMEA and APAC enterprise teams.',
+        'Balanced diesel and AdBlue fuel costs, engine/tyre servicing cycles, and payload-matched dispatch schedules across the Pune corridor.',
+      accent: 'border-l-emerald-500',
     },
     {
-      year: '2025 · Q4',
-      code: 'MANDATE 03',
-      title: 'FinCorp Liquidity & Covenant Framework',
-      sector: 'Corporate Finance',
-      outcome: '18.4 Months Runway · 2.45x DSCR',
+      year: 'Run #0712 · Central Kitchen',
+      code: 'SWEET CRUMB BAKERY',
+      title: 'Festival Rush · Multi-Oven Lead-Time Planning',
+      outcome: '450 Cakes Fulfilled Ahead of Day 4 Cutoff',
       summary:
-        'Established working-capital discipline, automated payables staging, and board-ready solvency diagnostics.',
+        'Planned 1-day oven installation lead times ahead of peak festival demand without exhausting cold storage buffer cash.',
+      accent: 'border-l-orange-500',
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-atelier-cream text-atelier-ink">
+    <div className="min-h-screen flex flex-col bg-merfy-warm text-merfy-navy">
       <AppNavbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-12">
-        <div className="border-b border-atelier-stone pb-8 space-y-3">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-atelier-gold font-semibold">
-            Firm Chronicle
+      <main className="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-10">
+        <div className="border-b border-slate-200 pb-6 space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-600 text-[11px] font-extrabold uppercase tracking-wider">
+            OPERATING ARCHIVE
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-atelier-forest">
-            Heritage &amp; Selected Milestones
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-merfy-navy">
+            Decision <span className="text-orange-500">Chronicle</span>
           </h1>
-          <p className="text-sm sm:text-base text-atelier-muted max-w-2xl leading-relaxed">
-            Founded on the principle that operational clarity and disciplined engineering belong together, Merfy maintains an enduring archive of client transformations.
+          <div className="w-12 h-1 rounded-full bg-orange-500" />
+          <p className="text-sm text-merfy-slate max-w-2xl leading-relaxed pt-1">
+            Repeatable records of operational runs across beverages, bakeries, and freight depots—capturing strategy and P&amp;L consequences.
           </p>
         </div>
 
-        {/* Summary Metrics */}
-        <div className="grid grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Active Offices', value: '3 Studios' },
-            { label: 'Sector Practices', value: '9 Verticals' },
-            { label: 'Audit Rating', value: 'Tier I' },
+            { label: 'Visual Worlds', value: '3 Core', cls: 'text-blue-600' },
+            { label: 'Domain Modules', value: '9 Active', cls: 'text-purple-600' },
+            { label: 'Audit Grade', value: 'Grade A+', cls: 'text-emerald-600' },
           ].map(stat => (
-            <div key={stat.label} className="bg-atelier-parchment border border-atelier-stone rounded-2xl p-5 text-center">
-              <div className="font-serif text-2xl sm:text-3xl font-semibold text-atelier-forest">{stat.value}</div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-atelier-muted mt-1">{stat.label}</div>
+            <div key={stat.label} className="brochure-card p-5 text-center">
+              <div className={`text-2xl sm:text-3xl font-black ${stat.cls}`}>{stat.value}</div>
+              <div className="text-xs font-bold text-merfy-slate mt-1">{stat.label}</div>
             </div>
           ))}
         </div>
 
-        {/* Timeline */}
-        <div className="space-y-5">
+        <div className="space-y-4">
           {milestones.map(m => (
-            <article key={m.code} className="bg-white border border-atelier-stone rounded-3xl p-6 sm:p-8 shadow-editorial space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                <div className="flex items-center space-x-2.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-atelier-forest text-atelier-cream font-semibold">
-                    {m.code}
-                  </span>
-                  <span className="text-atelier-gold font-semibold">{m.sector}</span>
-                </div>
-                <span className="flex items-center space-x-1.5 text-atelier-muted">
-                  <Calendar className="w-3.5 h-3.5 text-atelier-gold" />
+            <article key={m.code} className={`brochure-card p-6 border-l-4 ${m.accent} space-y-2.5`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-600 font-extrabold">
+                  {m.code}
+                </span>
+                <span className="flex items-center space-x-1.5 font-mono text-slate-400">
+                  <Calendar className="w-3.5 h-3.5 text-orange-500" />
                   <span>{m.year}</span>
                 </span>
               </div>
 
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-atelier-forest">{m.title}</h2>
-              <p className="text-sm text-atelier-muted leading-relaxed">{m.summary}</p>
+              <h2 className="text-lg font-extrabold text-merfy-navy">{m.title}</h2>
+              <p className="text-xs sm:text-sm text-merfy-slate leading-relaxed">{m.summary}</p>
 
-              <div className="pt-3 border-t border-atelier-stone/70 flex items-center space-x-2 text-xs font-mono font-bold text-atelier-forest">
-                <CheckCircle2 className="w-4 h-4 text-atelier-gold flex-shrink-0" />
+              <div className="pt-2.5 border-t border-slate-100 flex items-center space-x-2 text-xs font-mono font-bold text-emerald-600">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                 <span>{m.outcome}</span>
               </div>
             </article>
@@ -97,10 +93,10 @@ export default function FirmHeritagePage() {
         <div className="text-center pt-2">
           <Link
             href="/profile"
-            className="inline-flex items-center space-x-2 px-7 py-4 rounded-xl bg-atelier-forest hover:bg-atelier-moss text-atelier-cream text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
+            className="inline-flex items-center space-x-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#FF6B1A] to-[#FF8533] text-white text-xs font-extrabold shadow-sm"
           >
-            <span>View Leadership &amp; Credentials</span>
-            <ArrowRight className="w-4 h-4 text-atelier-gold" />
+            <span>View Leadership &amp; Contact</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </main>
